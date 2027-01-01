@@ -2,11 +2,11 @@
 
 ## Current phase
 
-S-172 implementation and verification complete. Final S-172 commit pending in this working tree. S-171 is closed (`50df6be` implementation, `71cf6bf` audit, `586f83c` close).
+S-172 implementation and verification complete. Implementation commit `1c839ea`. S-171 is closed (`50df6be` implementation, `71cf6bf` audit, `586f83c` close).
 
 ## Active work
 
-S-172: profile-creation error UX, full-screen control, and removal of duplicate vertical scroll bars. Implementation/tests/build are complete; docs/records and final commit finalization remain.
+S-172: profile-creation error UX, full-screen control, and removal of duplicate vertical scroll bars. Implementation/tests/build/commit are complete (`1c839ea`); docs/records are finalized.
 
 ## Blockers
 
@@ -17,6 +17,7 @@ S-172: profile-creation error UX, full-screen control, and removal of duplicate 
 
 ## Last known green
 
+- Implementation commit `1c839ea` (`S-172: fix profile error display, add full-screen toggle, remove scrollbars`).
 - Targeted checks green: `check:doc-freshness`, `check:research`, `check:session`.
 - `pnpm vitest run src/onboarding` — 7 files / 37 tests passed.
 - `pnpm build` — passes (chunk-size warning only).
@@ -27,6 +28,7 @@ S-172: profile-creation error UX, full-screen control, and removal of duplicate 
 
 - New/updated: `errors.test.ts` 9/9, `FullscreenToggle.test.tsx` 2/2, `useCreateProfile.test.ts` 9/9, `CreateProfileScreen.test.tsx` 4/4, `LandingScreen.test.tsx` 8/8.
 - Full suite: 14 failed / 145 passed (159) across 5 unrelated files; baseline `586f83c` run of the same 5 files: 14 failed / 13 passed (27), identical failures.
+- `pnpm lint` blocked by missing `eslint-plugin-react` (pre-existing environment/dependency gap; not run by `verify:full`).
 - Cargo: 478 passed / 6 pre-existing document-numbering sequence failures.
 
 ## S-172 files
@@ -45,7 +47,6 @@ S-172: profile-creation error UX, full-screen control, and removal of duplicate 
 
 ## Pending
 
-- S-172 final commit(s) and session-record update with hashes.
 - Windows rebuild/repack and installed-app retest (profile creation, full-screen, scrollbars).
 - Capture the real Tauri rejection if profile creation still fails; update `errors.test.ts`/HANDOFF if needed.
 - Pre-existing debt: god-module/ESLint, 6 cargo document failures, 14 full-suite failures, S-170 clean-VM, S-157 pages, restore picker.

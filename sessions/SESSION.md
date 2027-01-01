@@ -2,8 +2,8 @@
 
 ## Status
 
-Implementation + verification complete. S-172 code/tests/docs are ready for the final
-`S-172:` commit (not yet made). Installed-app GUI and Windows rebuild are pending because this
+Implementation + verification complete. S-172 is committed as `1c839ea`
+(`S-172: fix profile error display, add full-screen toggle, remove scrollbars`). Installed-app GUI and Windows rebuild are pending because this
 environment is Linux. `npm run verify:full` stops at 24 pre-existing god-module
 violations (none in S-172 files); the remaining checks are green. Baseline commit:
 `586f83c` (S-171 close).
@@ -69,11 +69,12 @@ violations (none in S-172 files); the remaining checks are green. Baseline commi
   relies on body scroll must add its own scroller.
 - Full-screen and scrollbar visual verification still needs a Windows/Tauri run or
   browser capture; the built CSS and component tests are the current evidence.
+- `pnpm lint` separately fails because `eslint-plugin-react` is not installed (pre-existing
+  environment/dependency gap); `npm run verify:full` does not run `pnpm lint`.
 
 ## Final status
 
-- S-172 implementation and verification complete; final commit and hash update pending in this
-  working tree (code/tests/docs).
+- S-172 implementation and verification complete; implementation commit `1c839ea`.
 - Onboarding suite 37/37; build green; targeted checks green.
 - `npm run verify:full` not green due pre-existing god-module debt; not caused by S-172.
 - Installed-app GUI and Windows rebuild deferred; actual profile-creation root cause

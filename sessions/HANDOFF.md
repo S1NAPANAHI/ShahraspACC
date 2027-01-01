@@ -3,6 +3,8 @@
 ## Objective
 Stop profile creation from rendering `undefined` when Tauri rejects with a non-`Error` payload; surface the real backend message and recover a duplicate username/SQLite raw constraint (including a lost IPC response). Add a full-screen toggle to the shell/onboarding landing. Remove the two vertical visual scroll bars while keeping wheel/keyboard scrolling.
 
+Implementation commit: `1c839ea` (`S-172: fix profile error display, add full-screen toggle, remove scrollbars`).
+
 ## What was actually done (diff summary)
 - Added `src/onboarding/utils/errors.ts`: `getErrorMessage` handles `null`/`undefined`, `Error`, `{ code, message }`/object `message`/`error`/`detail`/`reason`, plain strings, and JSON strings; `isDuplicateUsernameError` uses precise friendly + exact SQLite `UNIQUE constraint failed: users.username` patterns.
 - Updated `useCreateProfile.ts` to re-export/use the helpers and recover duplicates from friendly or raw SQLite text; lost IPC responses resolve via `listProfiles(false)` without creating a new profile.
