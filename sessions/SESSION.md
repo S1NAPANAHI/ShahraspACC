@@ -79,7 +79,7 @@ Implementation committed as `cdd1f41` (`S-176: fix set_profile_modules input env
 | 3 | Other struct-param commands audited/fixed: `onboarding_change_password` (`params`), 6 fiscal, 5 notifications, 3 document numbering, Persian, Rial/Toman | ✅ | 12/12 targeted |
 | 4 | Full suite no new failures vs 14 pre-existing | ✅ | 158 passed / 14 failed (172); same 5 files/14 |
 | 5 | `tsc --noEmit`, build, layer/module/session checks pass | ✅ | tsc clean; build passes; checks pass |
-| 6 | Commit/push and records updated | ✅ | `cdd1f41`; records commit/push follows |
+| 6 | Commit/push and records updated | ✅ | `cdd1f41`; records `ca14aa6` pushed |
 
 ## Constraints / do-not-touch
 
@@ -100,3 +100,50 @@ Implementation committed as `cdd1f41` (`S-176: fix set_profile_modules input env
 ## Final status
 
 Implemented, tested, and committed as `cdd1f41`. Records commit is the S-176 records update. No new release. Manual GUI retest of module toggling remains pending; pre-existing `verify:full` debt is unchanged.
+
+## S-177: release v0.1.3 with the S-176 struct-envelope fix
+
+## Status
+
+In progress. Baseline `ca14aa6` (S-176 records, pushed). Current app/release version is `0.1.2`; `v0.1.2` is latest, `v0.1.1` is history. The S-176 fix is already on `origin/main` (`cdd1f41` + records `ca14aa6`). The user explicitly requested push and another release version; `v0.1.3` is the next sequential version.
+
+## Objective
+
+- Ensure the S-176 fix is pushed (already `cdd1f41` + records `ca14aa6`).
+- Bump `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml` to `0.1.3`.
+- Commit/push, create/push tag `v0.1.3`, trigger the existing Windows CI build, and publish a non-draft release.
+- Run the Windows smoke test for `v0.1.3`, verify asset URLs/SHA-256, and update release notes/records.
+- Commit/push final records; keep `v0.1.2`/`v0.1.1` history.
+
+## Acceptance criteria
+
+| # | Criterion | Result | Evidence |
+|---|-----------|--------|----------|
+| 1 | Version `0.1.3` in all three version files and included in the tagged commit | pending | version-file diff and commit |
+| 2 | S-177 release commit pushed; tag `v0.1.3` pushed | pending | `git status`/log and `git ls-remote --tags` |
+| 3 | Windows CI build succeeds and publishes non-draft `v0.1.3` with NSIS + MSI | pending | build workflow run conclusion + release metadata |
+| 4 | Published asset URLs return 200; SHA-256 recorded and matches published digests | pending | download/sha256 + `gh release view` |
+| 5 | Smoke test for `v0.1.3` succeeds (silent install, launch, verify, uninstall) | pending | smoke workflow run conclusion |
+| 6 | Release notes/records/SESSION/STATE/HANDOFF updated; final records commit/push; clean tree | pending | final records commit + `git status` |
+
+## Constraints / do-not-touch
+
+- No new dependencies, backend/migration changes, code signing, auto-updater, or workflow changes.
+- Do not rewrite/delete `v0.1.1`/`v0.1.2` tags/releases; keep history. `v0.1.3` is the replacement/latest build.
+- Do not commit build artifacts, `.db`, credentials, or generated installer files.
+- `verify:full` remains red from pre-existing god-module/ESLint/cargo debt; CI build + smoke are the release gates.
+- Keep the 14 pre-existing full-suite failures in scope as debt, not regressions.
+- No local Windows/Tauri GUI; the smoke test is the installed-app verification.
+
+## Notes
+
+- S-176 fix is already on `origin/main`: implementation `cdd1f41`, records `ca14aa6`; tree clean before the release bump.
+- This release is version metadata + CI/smoke/records; no app source/backend/migration/dependency/workflow changes.
+- Full suite before release: 158 passed / 14 failed (172); failures unchanged in 5 files. `check:god-modules` 24 pre-existing violations; `handlers.ts` 323 lines.
+- Planned commits: `S-177: bump to v0.1.3 and prepare release` and `S-177: record v0.1.3 release evidence`; tag `v0.1.3`.
+- Release body will include the S-176 fix, build commit, CI/smoke run IDs, asset sizes/SHA-256, unsigned/SmartScreen note, and `v0.1.2` history.
+- No web research trigger fires: no new dependency, unfamiliar API/integration, architectural decision, security implementation, performance work, framework upgrade, or schema change; existing workflow reuse only.
+
+## Final status
+
+Pending until version bump, CI build/smoke, asset verification, and final records are complete.
