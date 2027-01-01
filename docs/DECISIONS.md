@@ -79,6 +79,7 @@ is `locked` and this line is `N/A`.>
 > Keep this list in sync with the entries below. Newest first.
 
 | ID | Title | Status | Tags |
+| D-118 | Publish the app repository and Windows releases publicly | accepted | build, github, distribution |
 | D-117 | Brand the NSIS Windows installer with standard Tauri pages (A1) | accepted | build, windows, installers |
 | D-110 | Password/login security policy — min length 8, lockout 5/15, Argon2-hashed single-use reset token, no pepper/MFA this phase | accepted | security, auth, data, api |
 | D-109 | Auth primitives located in `src/onboarding/components/` (auth-scoped, not shared workspace primitives) | accepted | ui, onboarding |
@@ -4979,5 +4980,35 @@ The product explicitly requires custom NSIS page wording/license page, per-machi
 - Files touched: `src-tauri/installer/windows/nsis/{header.bmp,sidebar.bmp,hooks.nsi}`, `src-tauri/tauri.conf.json`, `.github/workflows/build-windows.yml`
 - Related decisions: D-002, D-032
 - External: https://tauri.app/distribute/windows-installer/ ; https://tauri.app/reference/config/
+
+## D-118: Publish the app repository and Windows releases publicly
+
+- **Date:** 2027-01-01
+- **Session:** S-170
+- **Status:** accepted
+- **Supersedes:** —
+- **Deciders:** user
+- **Tags:** area:build | github | distribution
+
+**Context**
+The objective requires direct Windows `.exe` downloads from a simple GitHub Releases page for everyday users. `v0.1.0` was built and published, but the repository was `PRIVATE`, so anonymous `/releases/latest` and asset URLs returned 404. The user chose to make the repository public.
+
+**Options considered**
+1. Keep private — rejected: direct downloads require GitHub authentication and do not satisfy the objective.
+2. Make the repository public — chosen: anonymous Release page and direct `.exe`/`.msi` asset URLs work; source becomes public.
+3. Publish installers to a separate public host — deferred: adds a distribution dependency and is unnecessary for the GitHub Releases objective.
+
+**Decision**
+Change `S1NAPANAHI/ShahraspACC` visibility to public. Keep `v0.1.0` as the published release with the NSIS `.exe` and MSI assets; do not rebuild or move the release. This exposes the source code and release artifacts to everyone.
+
+**Consequences**
+- Positive: `/releases/latest` and direct download URLs return 200 anonymously; `SHAHRASP_0.1.0_x64-setup.exe` downloads with matching sha256 `fd6263b5a4622179799a4a21f1d021ab3c82dafb9abe94b3e8aa4a9034d3d980`.
+- Negative: application source, workflow, and build assets are public; no confidential data should be added to the repo. The installer remains unsigned, so SmartScreen warnings remain possible.
+- Follow-up: clean-VM install/upgrade/uninstall acceptance still requires a Windows VM; public visibility does not replace that test.
+
+**References**
+- Release: https://github.com/S1NAPANAHI/ShahraspACC/releases/tag/v0.1.0
+- Files touched: none (repository visibility change)
+- Related decisions: D-117
 
 
