@@ -78,6 +78,7 @@ is `locked` and this line is `N/A`.>
 
 > Keep this list in sync with the entries below. Newest first.
 
+| D-127 | Release v0.1.3 with the S-176 struct-envelope fix; keep v0.1.2/v0.1.1 history | accepted | build | github | windows | release |
 | D-126 | Use a shared struct-envelope IPC helper and audit every struct-param command | accepted | tauri | api | frontend | ipc | testing |
 | D-122 | Full-screen control + hidden scrollbars with a single scroll container | accepted | ui | onboarding | shell |
 | D-125 | Release v0.1.2 with the S-174 profile-creation fix; keep v0.1.1 history | accepted | build | github | windows |
@@ -5301,3 +5302,43 @@ The backend intentionally changes the struct parameter name/shape, Tauri changes
 - Related lessons: L-037
 - Implementation commit: `cdd1f41`
 - External: none; Tauri error text and Rust signatures are local evidence.
+
+## D-127: Release v0.1.3 with the S-176 struct-envelope fix; keep v0.1.2/v0.1.1 history
+
+- **Date:** 2027-01-01
+- **Session:** S-177
+- **Status:** accepted
+- **Supersedes:** —
+- **Deciders:** user
+- **Tags:** build | github | windows | release | tauri | frontend
+
+**Context**
+S-176 fixed the `set_profile_modules` missing `input` envelope and audited/fixed the related struct-param commands. `v0.1.2` predates that fix, and the user explicitly asked for another release version. `v0.1.3` is the next sequential version.
+
+**Options considered**
+
+1. **Do not release until the pre-existing verification debt is fixed** — rejected: the user explicitly requested a release, and the S-176 fix passed targeted/full-suite comparison, CI build, and smoke; fixing unrelated debt is a separate session.
+2. **Bump to `0.1.3`, tag, build/smoke via the existing workflows, and publish** — chosen: ships the fix with a distinct version, preserves `v0.1.2`/`v0.1.1` history, and reuses the verified release process.
+3. **Overwrite `v0.1.2` assets/tag** — rejected: rewrites a public release and leaves a stale version/source mapping; `v0.1.3` is the clean replacement/latest.
+
+**Decision**
+Bump `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml` to `0.1.3`; commit `c6f8c20`; push `main`; create/push annotated tag `v0.1.3`; run the existing Windows build/smoke workflows; publish a non-draft release; verify asset URLs/SHA-256; update release notes and records. Keep `v0.1.2`/`v0.1.1` as history. No signing/auto-updater/workflow/dependency/backend/migration changes.
+
+**Consequences**
+
+- Positive: the S-176 fix ships in `v0.1.3`; `/releases/latest` and README links resolve to it; release history is intact; CI/smoke gates are reused.
+- Negative: users must manually download/install `v0.1.3` (no auto-updater); `v0.1.2`/`v0.1.1` remain downloadable; installer remains unsigned; local `verify:full` remains red from pre-existing debt.
+- Follow-up: manual GUI retest of module toggling in installed `v0.1.3`; if a new defect is found, a patch release is a separate decision.
+
+**Do not revisit unless**
+The user requires overwriting/deleting `v0.1.2`/`v0.1.1`, code signing/auto-updating becomes in scope, or CI/smoke reveals a build defect requiring a patch release.
+
+**References**
+
+- Files touched: `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `sessions/SESSION.md`, `sessions/RECON.md`, `sessions/HANDOFF.md`, `docs/STATE.md`, `docs/DECISIONS.md`, `docs/ROADMAP.md`
+- Related decisions: D-126
+- Build/tag: commit `c6f8c20`, tag `v0.1.3`
+- CI/smoke: `build-windows.yml` run `53185298812` (success); `smoke-test-windows.yml` run `53186506659` (success)
+- Release: https://github.com/S1NAPANAHI/ShahraspACC/releases/tag/v0.1.3
+- Assets: `SHAHRASP_0.1.3_x64-setup.exe` 7,245,649 bytes, SHA-256 `10fe46d952bc0d2ab7ac0dc1d1deed82f24676ad3984db6e75de7db2efea7385`; `SHAHRASP_0.1.3_x64_en-US.msi` 8,925,184 bytes, SHA-256 `69639c387a37b2d0d9b27af8d8bba9635fcb48549a577d5aa052ce54c2318e90`
+- External: https://github.com/S1NAPANAHI/ShahraspACC/releases/tag/v0.1.3

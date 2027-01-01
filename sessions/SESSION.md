@@ -105,7 +105,7 @@ Implemented, tested, and committed as `cdd1f41`. Records commit is the S-176 rec
 
 ## Status
 
-In progress. Baseline `ca14aa6` (S-176 records, pushed). Current app/release version is `0.1.2`; `v0.1.2` is latest, `v0.1.1` is history. The S-176 fix is already on `origin/main` (`cdd1f41` + records `ca14aa6`). The user explicitly requested push and another release version; `v0.1.3` is the next sequential version.
+Released. Baseline `ca14aa6` (S-176 records, pushed). S-177 bump commit `c6f8c20` (`S-177: bump to v0.1.3 and prepare release`) is pushed; annotated tag `v0.1.3` is pushed. Windows CI build `53185298812` succeeded; smoke run `53186506659` succeeded. Release `v0.1.3` is published, non-draft, and latest; asset URLs/digests were verified and release notes updated. Final records commit is the S-177 records update.
 
 ## Objective
 
@@ -119,12 +119,12 @@ In progress. Baseline `ca14aa6` (S-176 records, pushed). Current app/release ver
 
 | # | Criterion | Result | Evidence |
 |---|-----------|--------|----------|
-| 1 | Version `0.1.3` in all three version files and included in the tagged commit | pending | version-file diff and commit |
-| 2 | S-177 release commit pushed; tag `v0.1.3` pushed | pending | `git status`/log and `git ls-remote --tags` |
-| 3 | Windows CI build succeeds and publishes non-draft `v0.1.3` with NSIS + MSI | pending | build workflow run conclusion + release metadata |
-| 4 | Published asset URLs return 200; SHA-256 recorded and matches published digests | pending | download/sha256 + `gh release view` |
-| 5 | Smoke test for `v0.1.3` succeeds (silent install, launch, verify, uninstall) | pending | smoke workflow run conclusion |
-| 6 | Release notes/records/SESSION/STATE/HANDOFF updated; final records commit/push; clean tree | pending | final records commit + `git status` |
+| 1 | Version `0.1.3` in all three version files and included in the tagged commit | ✅ | `package.json`/`tauri.conf.json`/`Cargo.toml` = 0.1.3; commit `c6f8c20` |
+| 2 | S-177 release commit pushed; tag `v0.1.3` pushed | ✅ | `c6f8c20` pushed; `v0.1.3` tag pushed |
+| 3 | Windows CI build succeeds and publishes non-draft `v0.1.3` with NSIS + MSI | ✅ | build run `53185298812` success; release non-draft, latest |
+| 4 | Published asset URLs return 200; SHA-256 recorded and matches published digests | ✅ | downloaded exe/MSI match API digests `10fe46…`/`69639c…` |
+| 5 | Smoke test for `v0.1.3` succeeds (silent install, launch, verify, uninstall) | ✅ | smoke run `53186506659` success |
+| 6 | Release notes/records/SESSION/STATE/HANDOFF updated; final records commit/push; clean tree | ✅ | release body updated; final records commit is the S-177 records update |
 
 ## Constraints / do-not-touch
 
@@ -140,10 +140,12 @@ In progress. Baseline `ca14aa6` (S-176 records, pushed). Current app/release ver
 - S-176 fix is already on `origin/main`: implementation `cdd1f41`, records `ca14aa6`; tree clean before the release bump.
 - This release is version metadata + CI/smoke/records; no app source/backend/migration/dependency/workflow changes.
 - Full suite before release: 158 passed / 14 failed (172); failures unchanged in 5 files. `check:god-modules` 24 pre-existing violations; `handlers.ts` 323 lines.
-- Planned commits: `S-177: bump to v0.1.3 and prepare release` and `S-177: record v0.1.3 release evidence`; tag `v0.1.3`.
-- Release body will include the S-176 fix, build commit, CI/smoke run IDs, asset sizes/SHA-256, unsigned/SmartScreen note, and `v0.1.2` history.
+- Release commit `c6f8c20`; tag `v0.1.3`; CI build `53185298812`; smoke `53186506659`.
+- Artifacts: `SHAHRASP_0.1.3_x64-setup.exe` 7,245,649 bytes, SHA-256 `10fe46d952bc0d2ab7ac0dc1d1deed82f24676ad3984db6e75de7db2efea7385`; `SHAHRASP_0.1.3_x64_en-US.msi` 8,925,184 bytes, SHA-256 `69639c387a37b2d0d9b27af8d8bba9635fcb48549a577d5aa052ce54c2318e90`.
+- Published 2027-01-01T19:15:05Z; non-draft/latest; `v0.1.2`/`v0.1.1` remain history.
+- Release body includes the S-176 fix, build commit, CI/smoke run IDs, asset sizes/SHA-256, unsigned/SmartScreen note, and prior-release history.
 - No web research trigger fires: no new dependency, unfamiliar API/integration, architectural decision, security implementation, performance work, framework upgrade, or schema change; existing workflow reuse only.
 
 ## Final status
 
-Pending until version bump, CI build/smoke, asset verification, and final records are complete.
+Released. `v0.1.3` is published as latest, smoke-tested, and asset/digest verified. Final records commit is the S-177 records update. `v0.1.2`/`v0.1.1` remain history. Manual GUI retest of module toggling remains pending; pre-existing `verify:full` debt is unchanged.

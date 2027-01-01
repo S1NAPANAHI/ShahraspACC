@@ -98,7 +98,7 @@ S-174 fix committed/pushed (`0fc235e`). S-175 version/commit `1d47f56`, tag `v0.
 
 ### Root cause / task context
 
-S-176 fixed the `set_profile_modules` missing `input` envelope and audited/fixed the related struct-param commands. The fix is committed/pushed but not released; `v0.1.2` predates it. S-177 is a release follow-up: bump to `0.1.3`, publish, smoke-test, verify assets, and update records. No app source changes are expected; this is version metadata plus CI/smoke/records.
+S-176 fixed the `set_profile_modules` missing `input` envelope and audited/fixed the related struct-param commands. The fix is committed/pushed and released as `v0.1.3`; `v0.1.2` predates it. S-177 is the release follow-up: bump to `0.1.3`, publish, smoke-test, verify assets, and update records. No app source changes were expected; this was version metadata plus CI/smoke/records.
 
 ### Assumptions
 
@@ -160,4 +160,4 @@ None. The user explicitly asked for another release version; `v0.1.3` is the nex
 
 ### Final status
 
-Pending until version bump, CI build/smoke, asset verification, and final records are complete.
+Released. Version bump commit `c6f8c20`; tag `v0.1.3`; CI build `53185298812` success; smoke run `53186506659` success; release published 2027-01-01T19:15:05Z, non-draft/latest. Assets verified: `SHAHRASP_0.1.3_x64-setup.exe` 7,245,649 bytes / SHA-256 `10fe46d952bc0d2ab7ac0dc1d1deed82f24676ad3984db6e75de7db2efea7385`; `SHAHRASP_0.1.3_x64_en-US.msi` 8,925,184 bytes / SHA-256 `69639c387a37b2d0d9b27af8d8bba9635fcb48549a577d5aa052ce54c2318e90`. Release notes updated. Final records commit is the S-177 records update. `v0.1.2`/`v0.1.1` remain history.
