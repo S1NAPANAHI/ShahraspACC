@@ -1,81 +1,71 @@
-# sessions/SESSION.md — S-172: profile creation error UX, full-screen control, and scrollbar cleanup
+# sessions/SESSION.md — S-173: release v0.1.1 Windows installer
 
 ## Status
 
-Implementation + verification complete. S-172 is committed as `1c839ea`
-(`S-172: fix profile error display, add full-screen toggle, remove scrollbars`). Installed-app GUI and Windows rebuild are pending because this
-environment is Linux. `npm run verify:full` stops at 24 pre-existing god-module
-violations (none in S-172 files); the remaining checks are green. Baseline commit:
-`586f83c` (S-171 close).
+Planned/in progress. The S-171/S-172 work is committed and pushed to `origin/main`
+(`bc2e974` was the local head before this release commit). This session will bump the
+app to `0.1.1`, trigger the Windows CI build, publish the GitHub Release, and run the
+installer smoke test.
 
 ## Objective
 
-- Stop profile creation from rendering `undefined` when Tauri rejects with a
-  non-`Error` payload; surface the real backend message and recover a duplicate
-  username/SQLite raw constraint (including a lost IPC response).
-- Add a full-screen toggle to the app shell and onboarding landing.
-- Remove the two vertical visual scroll bars while keeping wheel/keyboard scrolling.
+- Commit and push all remaining S-171/S-172 work.
+- Replace the v0.1.0 installer with a fresh build that includes the onboarding fixes
+  by publishing `v0.1.1` as the new latest release.
+- Build NSIS + MSI on `windows-latest` via the existing workflow.
+- Verify the published assets and run the Windows install/launch/uninstall smoke test.
+- Update release records with the tag, commit, asset digests, and smoke result.
 
 ## Constraints / do-not-touch
 
-- UI/frontend only. No backend, migration, command registration, or new dependency.
-- Do not fix unrelated product/e2e/metrics failures or pre-existing god modules.
-- Do not reintroduce `(error as Error).message` at an active IPC boundary.
-- Keep `useCreateProfile.ts` at ≤5 exports and every new module ≤300 lines/≤5 exports.
+- No new dependencies, backend changes, migrations, or installer signing.
+- Do not delete or rewrite `v0.1.0`; it remains as prior-release history. `v0.1.1` is
+  the replacement/latest build.
+- Do not commit build artifacts, `.db`, credentials, or generated installer files.
+- `npm run verify:full` is not green (pre-existing god-module/ESLint debt and 6
+  document-numbering cargo failures); record the release build/smoke evidence separately.
+- Do not publish without the human release approval already given in this request.
 
 ## Context files read in order
 
-1. `sessions/SESSION.md` (S-171 record)
+1. `sessions/SESSION.md` (S-172 record)
 2. `docs/STATE.md`
 3. `sessions/RECON.md` (S-172)
-4. `docs/MAP.md` (targeted L1/L2/L4 rows)
-5. `docs/BACKEND_DATA_PIPELINES.md` (targeted onboarding rows)
-6. `docs/DECISIONS.md` (index + last entries)
-7. `docs/LESSONS.md` (index + relevant entries)
-8. `docs/CONVENTIONS.md`
-9. `docs/PROJECT.md`
-10. `docs/ROADMAP.md` (onboarding row + changelog)
-11. `docs/GAPS.md` (output format)
-12. `src/onboarding/**`, `src/components/shell/TopBar.tsx`, `src/index.css`,
-    `src/components/ui/FullscreenToggle.tsx`, `src-tauri/src/commands/onboarding.rs`,
-    `src-tauri/src/error.rs`, `src-tauri/src/lib.rs`, `src-tauri/tauri.conf.json`
+4. `docs/MAP.md` (L1/L4 onboarding rows + header)
+5. `docs/ROADMAP.md` (onboarding row + changelog)
+6. `docs/DECISIONS.md` (D-118 and index)
+7. `docs/LESSONS.md` (index)
+8. `docs/PROJECT.md` (release policy)
+9. `.github/workflows/build-windows.yml`
+10. `.github/workflows/smoke-test-windows.yml`
+11. `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `package.json`
+12. `README.md` (build/installer section)
+13. GitHub release metadata for `v0.1.0` via `gh`/API
 
 ## Acceptance criteria
 
 | # | Criterion | Result | Evidence |
 |---|-----------|--------|----------|
-| 1 | Profile creation failure never renders `undefined`; shared extractor handles `Error`, `{code,message}`, plain string, JSON string, and unknown | ✅ | `errors.test.ts` 9/9; `CreateProfileScreen.test.tsx` plain-string case shows the real message and not `undefined` |
-| 2 | Duplicate username recovered from friendly message and SQLite raw constraint; lost response does not duplicate; unrelated `users.username` reference is not a duplicate | ✅ | `useCreateProfile.test.ts` 9/9; `CreateProfileScreen.test.tsx` lost-response/duplicate cases; false-positive test added |
-| 3 | Full-screen toggle in `TopBar` and `LandingScreen`, dynamic Tauri window API, hidden outside Tauri, `aria-pressed`/localized labels | ✅ | `FullscreenToggle.test.tsx` 2/2; build emits a separate `window-*.js` chunk; not Tauri-installed/browser-captured |
-| 4 | No visual vertical scroll bars; wheel/keyboard scrolling preserved | ✅ | `src/index.css` global hide rules + internal `main`/onboarding scrollers; built CSS grep confirms `[data-workspace]>div{...min-height:0}`, `overflow-y:auto`, `scrollbar-width:none`; not browser-captured |
-| 5 | Shared error helper used by `CreateProfileScreen`, `App`, and both password modals | ✅ | Diffs; `tsc`/build clean; grep finds no remaining active `(error as Error).message` casts |
-| 6 | `pnpm build` / `tsc --noEmit` green | ✅ | `pnpm build` succeeds (chunk-size warning only); onboarding suite runs through the build |
-| 7 | Onboarding frontend suite green | ✅ | `pnpm vitest run src/onboarding` — 7 files / 37 tests passed |
-| 8 | No new frontend failures; full-suite failures proven pre-existing | ✅ | Full suite 14 failed/145 passed in 5 unrelated files; same 5 files at baseline `586f83c` produce the same 14 failures / 13 passed |
-| 9 | `npm run verify:full` green | ⚠️ blocked by pre-existing debt | Stops at `check:god-modules`: 24 pre-existing violations (none in S-172 files). Remaining individual checks green: doc freshness, research, session, cargo fmt, cargo clippy, cargo test 478/6 pre-existing document failures, build |
-| 10 | Windows rebuild/repack and installed-app retest | ⏭ deferred | Linux environment; source build green; installed GUI/full-screen/scrollbar visual check pending |
-| 11 | S-172 RECON/SESSION/STATE/HANDOFF/DECISIONS/MAP/ROADMAP records and commit | ⚠️ records present; final commit pending | This document, `sessions/RECON.md`, `docs/STATE.md`, `sessions/HANDOFF.md`, D-121/D-122, L-035, targeted MAP/ROADMAP updates; `check:doc-freshness`/`check:research`/`check:session` pass |
+| 1 | All S-171/S-172 work committed and `main` pushed to `origin/main` | ✅ | `git push origin main` → `77cf279..bc2e974`; clean tree |
+| 2 | Version `0.1.1` in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`; committed | ⏭ pending | version edits + commit |
+| 3 | `v0.1.1` tag pushed; Windows CI builds NSIS + MSI and publishes a non-draft release | ⏭ pending | `build-windows.yml` run + `gh release view v0.1.1` |
+| 4 | Published `SHAHRASP_0.1.1_x64-setup.exe` (and MSI) download URLs return 200; SHA-256 recorded | ⏭ pending | GitHub API asset metadata + download HEAD |
+| 5 | Smoke test installs, launches, verifies the window, and uninstalls `v0.1.1` | ⏭ pending | `smoke-test-windows.yml` success |
+| 6 | `sessions/SESSION.md`, `docs/STATE.md`, `docs/HANDOFF`/records updated with tag/commit/asset digest/smoke result; committed/pushed | ⏭ pending | final commit + `git status` clean |
 
 ## Notes
 
-- The actual Tauri rejection object/string behind the original `undefined` was not
-  captured. The fix guarantees the real message is now displayed/logged and that a
-  duplicate or lost response recovers without duplicating the profile. If the failure
-  persists, the full error is now visible; capture it and send it back.
-- S-171's restore-panel copy is already Persian (`فعلاً در دسترس نیست`); the
-  "English deferred" note in the handoff summary was stale.
-- The global `html, body { overflow: hidden }` is safe only because every app surface
-  has an internal scroll container (`main` or onboarding root). A future surface that
-  relies on body scroll must add its own scroller.
-- Full-screen and scrollbar visual verification still needs a Windows/Tauri run or
-  browser capture; the built CSS and component tests are the current evidence.
-- `pnpm lint` separately fails because `eslint-plugin-react` is not installed (pre-existing
-  environment/dependency gap); `npm run verify:full` does not run `pnpm lint`.
+- The old `v0.1.0` release (published 2027-01-01T14:20Z) was built from `1b031e47`
+  (S-170), before S-171/S-172. Its NSIS SHA-256 was
+  `fd6263b5a4622179799a4a21f1d021ab3c82dafb9abe94b3e8aa4a9034d3d980`.
+- The installer is unsigned; SmartScreen warnings remain possible. No code signing
+  key/process exists in this environment.
+- `verify:full` stops at 24 pre-existing god-module violations; it does not gate the
+  release build. The release build/smoke test are the practical gates.
+- Release will use the existing tag-triggered workflow (`v*`), which builds
+  `--target x86_64-pc-windows-msvc --bundles nsis,msi`.
 
 ## Final status
 
-- S-172 implementation and verification complete; implementation commit `1c839ea`.
-- Onboarding suite 37/37; build green; targeted checks green.
-- `npm run verify:full` not green due pre-existing god-module debt; not caused by S-172.
-- Installed-app GUI and Windows rebuild deferred; actual profile-creation root cause
-  still unconfirmed but the user now sees the real error and duplicates recover.
+Pending CI/smoke verification. Do not mark ✅ without observing the workflow run and
+asset metadata.

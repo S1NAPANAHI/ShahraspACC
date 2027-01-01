@@ -79,6 +79,7 @@ is `locked` and this line is `N/A`.>
 > Keep this list in sync with the entries below. Newest first.
 
 | D-122 | Full-screen control + hidden scrollbars with a single scroll container | accepted | ui | onboarding | shell |
+| D-123 | Release v0.1.1 as replacement/latest; keep v0.1.0 as history | accepted | build | github | windows |
 | D-121 | Shared IPC error extraction + broad duplicate recovery | accepted | ui | api | onboarding |
 | D-120 | Info-only manual restore in onboarding landing; full Tauri dialog plugin + restart-aware restore deferred | accepted | ui, onboarding, ux |
 | D-118 | Publish the app repository and Windows releases publicly | accepted | build, github, distribution |
@@ -5135,3 +5136,41 @@ A surface needs body-level scrolling, users require visible scrollbars for acces
 - Files touched: `src/components/ui/FullscreenToggle.tsx`, `src/components/ui/FullscreenToggle.test.tsx`, `src/components/shell/TopBar.tsx`, `src/onboarding/screens/LandingScreen.tsx`, `src/onboarding/screens/CreateProfileScreen.tsx`, `src/onboarding/components/ProfileLoginScreen.tsx`, `src/index.css`, `src/styles/tokens.css`, `docs/DECISIONS.md`, `sessions/SESSION.md`
 - Related decisions: D-036, D-120
 - External: MDN `scrollbar-width` and `overflow` documentation recorded in `sessions/RECON.md` §7 for R3.
+
+
+
+## D-123: Release v0.1.1 as the replacement/latest Windows build
+
+- **Date:** 2027-01-01
+- **Session:** S-173
+- **Status:** accepted
+- **Supersedes:** —
+- **Deciders:** user
+- **Tags:** build | github | windows | release
+
+**Context**
+`v0.1.0` was published at 2027-01-01T14:20Z from commit `1b031e47` (S-170), before the S-171 onboarding redesign and S-172 error/full-screen/scrollbar work. The user asked for a fresh installer to replace the one shipped about three hours later. A literal overwrite of `v0.1.0` would rewrite a public release and leave a stale version/source mapping; a new `v0.1.1` release is the clean replacement.
+
+**Options considered**
+
+1. **Overwrite the `v0.1.0` assets in place** — same URL/version, but rewrites release history and leaves the tag/source at the old commit unless the tag is also moved; users cannot distinguish the hotfix. Rejected for this release.
+2. **Bump to `0.1.1`, commit, tag, and let the existing Windows workflow publish a new release** — chosen: preserves history, gives users a distinct fixed build, and `/releases/latest` resolves to it. `v0.1.0` remains as prior history.
+3. **Do not release** — rejected: the user explicitly requested a replacement build and the S-171/S-172 fixes are ready.
+
+**Decision**
+Bump `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml` to `0.1.1`; commit the version/record updates, push `main`, create and push tag `v0.1.1`, and use the existing `build-windows.yml` to build NSIS + MSI and publish `SHAHRASP v0.1.1`. Run `smoke-test-windows.yml` for `v0.1.1`, verify asset URLs/digests, and update the release body/records. Leave `v0.1.0` in place. No code signing, auto-updater, or workflow changes.
+
+**Consequences**
+
+- Positive: `/releases/latest` and the README link resolve to the fixed build; release history is intact; the existing CI/smoke workflows are reused.
+- Negative: users of `v0.1.0` must manually download/install `v0.1.1` (no auto-updater); the old asset remains downloadable; the installer remains unsigned. Local `verify:full` is still red from pre-existing debt, so the release gate is CI build + smoke test.
+- Follow-up: if the user specifically requires literal replacement/overwrite of the `v0.1.0` asset, do that as a separate approved release operation; do not silently rewrite the tag.
+
+**Do not revisit unless**
+The user explicitly requires overwriting `v0.1.0`, code signing/auto-updating becomes in scope, or CI/smoke reveals a build defect that requires a new patch.
+
+**References**
+
+- Files touched: `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `docs/DECISIONS.md`, `docs/ROADMAP.md`, `docs/STATE.md`, `sessions/SESSION.md`, `sessions/RECON.md`
+- Related decisions: D-117, D-118
+- External: GitHub Release `v0.1.1` (URL after publication)
