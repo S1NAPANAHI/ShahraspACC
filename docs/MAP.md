@@ -8,7 +8,7 @@
 >
 > **Freshness header** — update the date on every audit phase where you touch this file.
 
-- **Last audited:** 2027-01-01 · session `S-172` · commit `1c839ea`
+- **Last audited:** 2027-01-01 · session `S-173` · commit `2f28436`
 - **Coverage:** L0–L1, L0.5, L2, L3, L4 real (S-007, S-009, S-012, ui-design, S-028, S-029, S-030 partial, S-031, S-032, S-033, S-035, S-036, S-037, S-096, S-097, S-098, S-111, S-112, S-115, S-116, S-117, S-122, S-123, S-124) · L5 `TODO: extend as code grows`
 
 > **Status:** S-001 scaffolded the Tauri 2 + React + TS app. Paths below are now real

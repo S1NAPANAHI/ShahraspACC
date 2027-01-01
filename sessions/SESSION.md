@@ -2,10 +2,7 @@
 
 ## Status
 
-Planned/in progress. The S-171/S-172 work is committed and pushed to `origin/main`
-(`bc2e974` was the local head before this release commit). This session will bump the
-app to `0.1.1`, trigger the Windows CI build, publish the GitHub Release, and run the
-installer smoke test.
+Released. S-171/S-172 are committed and pushed; S-173 bumped the app to `0.1.1`, committed as `2f28436`, tagged `v0.1.1`, and published the GitHub Release. Windows CI build `53176092594` and smoke test `53177139468` both succeeded. Release: https://github.com/S1NAPANAHI/ShahraspACC/releases/tag/v0.1.1
 
 ## Objective
 
@@ -47,11 +44,11 @@ installer smoke test.
 | # | Criterion | Result | Evidence |
 |---|-----------|--------|----------|
 | 1 | All S-171/S-172 work committed and `main` pushed to `origin/main` | ✅ | `git push origin main` → `77cf279..bc2e974`; clean tree |
-| 2 | Version `0.1.1` in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`; committed | ⏭ pending | version edits + commit |
-| 3 | `v0.1.1` tag pushed; Windows CI builds NSIS + MSI and publishes a non-draft release | ⏭ pending | `build-windows.yml` run + `gh release view v0.1.1` |
-| 4 | Published `SHAHRASP_0.1.1_x64-setup.exe` (and MSI) download URLs return 200; SHA-256 recorded | ⏭ pending | GitHub API asset metadata + download HEAD |
-| 5 | Smoke test installs, launches, verifies the window, and uninstalls `v0.1.1` | ⏭ pending | `smoke-test-windows.yml` success |
-| 6 | `sessions/SESSION.md`, `docs/STATE.md`, `docs/HANDOFF`/records updated with tag/commit/asset digest/smoke result; committed/pushed | ⏭ pending | final commit + `git status` clean |
+| 2 | Version `0.1.1` in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`; committed | ✅ | Commit `2f28436` (`S-173: bump to v0.1.1 and prepare Windows release`) |
+| 3 | `v0.1.1` tag pushed; Windows CI builds NSIS + MSI and publishes a non-draft release | ✅ | `build-windows.yml` run `53176092594` success; `gh release view v0.1.1` non-draft, published 2027-01-01T17:59:14Z |
+| 4 | Published `SHAHRASP_0.1.1_x64-setup.exe` (and MSI) download URLs return 200; SHA-256 recorded | ✅ | Downloaded exe SHA-256 `ea03809d…cbd0c7` matches API; MSI SHA-256 `1f85f712…4cf6a6c7`; sizes 7,236,282 / 8,925,184 bytes |
+| 5 | Smoke test installs, launches, verifies the window, and uninstalls `v0.1.1` | ✅ | `smoke-test-windows.yml` run `53177139468` success in 21s |
+| 6 | `sessions/SESSION.md`, `docs/STATE.md`, `docs/HANDOFF`/records updated with tag/commit/asset digest/smoke result; committed/pushed | ✅ | This record + final records commit; `git status` clean after push |
 
 ## Notes
 
@@ -64,8 +61,11 @@ installer smoke test.
   release build. The release build/smoke test are the practical gates.
 - Release will use the existing tag-triggered workflow (`v*`), which builds
   `--target x86_64-pc-windows-msvc --bundles nsis,msi`.
+- Release evidence: build run `53176092594` success; smoke run `53177139468` success;
+  release https://github.com/S1NAPANAHI/ShahraspACC/releases/tag/v0.1.1 ;
+  exe SHA-256 `ea03809ddb3da4404a5da7bbe22ac1c73033224e54879e947b18cb5703cbd0c7`;
+  MSI SHA-256 `1f85f712486641d52e72f6e0257a1f5aa66cc89bb9c064fe491d6c484cf6a6c7`.
 
 ## Final status
 
-Pending CI/smoke verification. Do not mark ✅ without observing the workflow run and
-asset metadata.
+Released. `v0.1.1` is published as latest and smoke-tested. S-173 implementation/commit/tag/CI/smoke/records are complete; this is the final records commit and its push completes the release record. Manual GUI onboarding/full-screen/scrollbar visual verification is still recommended beyond the install/launch/uninstall smoke test; the installer is unsigned and `verify:full` remains red from pre-existing debt.

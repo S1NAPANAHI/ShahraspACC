@@ -5173,4 +5173,8 @@ The user explicitly requires overwriting `v0.1.0`, code signing/auto-updating be
 
 - Files touched: `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `docs/DECISIONS.md`, `docs/ROADMAP.md`, `docs/STATE.md`, `sessions/SESSION.md`, `sessions/RECON.md`
 - Related decisions: D-117, D-118
-- External: GitHub Release `v0.1.1` (URL after publication)
+- Release: https://github.com/S1NAPANAHI/ShahraspACC/releases/tag/v0.1.1
+- Build/tag: commit `2f28436`, tag `v0.1.1`
+- CI/smoke: `build-windows.yml` run `53176092594` (success); `smoke-test-windows.yml` run `53177139468` (success)
+- Assets: `SHAHRASP_0.1.1_x64-setup.exe` SHA-256 `ea03809ddb3da4404a5da7bbe22ac1c73033224e54879e947b18cb5703cbd0c7`; `SHAHRASP_0.1.1_x64_en-US.msi` SHA-256 `1f85f712486641d52e72f6e0257a1f5aa66cc89bb9c064fe491d6c484cf6a6c7`
+- External: https://github.com/S1NAPANAHI/ShahraspACC/releases/tag/v0.1.1

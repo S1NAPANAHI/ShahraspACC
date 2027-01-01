@@ -77,4 +77,5 @@ The release is a version bump plus use of the existing CI/smoke workflows; it ad
 ## Final status
 
 - S-171/S-172 committed and pushed (`bc2e974` on `origin/main`).
-- Version bump/CI release/smoke test pending.
+- S-173 version/commit `2f28436`, tag `v0.1.1`, CI build `53176092594` success, smoke run `53177139468` success, release published at https://github.com/S1NAPANAHI/ShahraspACC/releases/tag/v0.1.1.
+- Final records commit/push completes the S-173 record.
