@@ -1,0 +1,107 @@
+{
+  "version": "1.0",
+  "updated_at": "2026-12-05T00:00:00Z",
+  "scoring": {
+    "finance_headcount": {
+      "fin_zero": { "light": 3, "sme": 0, "enterprise": 0 },
+      "fin_one": { "light": 2, "sme": 1, "enterprise": 0 },
+      "fin_two_plus": { "light": 0, "sme": 3, "enterprise": 2 }
+    },
+    "locations": {
+      "loc_one": { "light": 2, "sme": 0, "enterprise": 0 },
+      "loc_two_three": { "light": 0, "sme": 2, "enterprise": 1 },
+      "loc_four_plus": { "light": 0, "sme": 1, "enterprise": 3 }
+    },
+    "payment": {
+      "pay_cheques": { "light": 0, "sme": 1, "enterprise": 1 },
+      "pay_credit_simple": { "light": 0, "sme": 1, "enterprise": 0 }
+    },
+    "currency": {
+      "multi_currency": { "light": 0, "sme": 1, "enterprise": 2 },
+      "export": { "light": 0, "sme": 0, "enterprise": 1 }
+    },
+    "operations": {
+      "manufacturing": { "light": 0, "sme": 1, "enterprise": 1 },
+      "subcontractor_costing": { "light": 0, "sme": 0, "enterprise": 1 }
+    },
+    "payroll": {
+      "payroll_true": { "light": 0, "sme": 1 },
+      "payroll_false": { "light": 1, "sme": 0 }
+    },
+    "micro_retail": {
+      "pos_true_b2b_false_loc_one": { "light": 2, "sme": 0 }
+    },
+    "b2b_lifter": {
+      "b2b_true": { "light": 0, "sme": 1 }
+    }
+  },
+  "thresholds": {
+    "close_score_margin": 2,
+    "confidence_margins": {
+      "high": 4,
+      "medium": 2
+    }
+  },
+  "hard_overrides": [
+    {
+      "id": "override_enterprise_multi_location_team",
+      "all": [
+        { "flag": "locations", "eq": "loc_four_plus" },
+        { "flag": "finance_headcount", "eq": "fin_two_plus" }
+      ],
+      "tier": "ENTERPRISE"
+    },
+    {
+      "id": "override_enterprise_complex_multi_entity",
+      "all": [
+        { "flag": "subcontractor_costing", "eq": true },
+        { "flag": "multi_currency", "eq": true },
+        { "flag": "locations", "eq": "loc_two_three" }
+      ],
+      "tier": "ENTERPRISE"
+    },
+    {
+      "id": "override_light_micro_business",
+      "all": [
+        { "flag": "finance_headcount", "eq": "fin_zero" },
+        { "flag": "locations", "eq": "loc_one" },
+        { "flag": "b2b", "eq": false },
+        { "flag": "payroll", "eq": false }
+      ],
+      "tier": "LIGHT"
+    },
+    {
+      "id": "override_light_micro_production",
+      "all": [
+        { "flag": "manufacturing_light", "eq": true },
+        { "flag": "finance_headcount", "eq": "fin_zero" },
+        { "flag": "locations", "eq": "loc_one" }
+      ],
+      "tier": "LIGHT"
+    }
+  ],
+  "tie_breakers": [
+    {
+      "id": "tie_light_sme",
+      "between": ["LIGHT", "SME"],
+      "winner_if_any_true": ["b2b", "payroll", "cheques", "multi_currency", "projects"],
+      "winner": "SME",
+      "else_winner": "LIGHT"
+    },
+    {
+      "id": "tie_sme_enterprise",
+      "between": ["SME", "ENTERPRISE"],
+      "winner": "SME",
+      "unless_any_true": ["locations_four_plus", "finance_two_plus_with_currency"]
+    },
+    { "id": "tie_all_three", "between": ["LIGHT", "SME", "ENTERPRISE"], "winner": "SME" }
+  ],
+  "confidence": {
+    "modifiers": {
+      "sana_unknown": -1,
+      "cur_maybe": -1,
+      "fin_zero_with_payroll_in_app": -1,
+      "short_questionnaire": "cap_low"
+    }
+  }
+}

@@ -1,0 +1,482 @@
+/* design tokens — Ledger Persian-first RTL design system
+   Unified token set realizing docs/onboarding/05-frontend-design.md §3.
+   Consumed globally via src/index.css. The legacy alias block at the bottom keeps
+   pre-existing components (KpiCard, MoneyText, DataTable, router) working while the
+   app transitions to the new Persian-first tokens. Do not remove legacy aliases until
+   Wave 3 migrates those consumers. */
+
+:root {
+  /* ─── Brand / primary ─── */
+  --color-primary-50:  #EEF3FF;
+  --color-primary-100: #D6E2FF;
+  --color-primary-200: #ADC4FF;
+  --color-primary-300: #7A9EFF;
+  --color-primary-400: #4A77F5;
+  --color-primary-500: #1A56DB; /* primary */
+  --color-primary-600: #1444B3;
+  --color-primary-700: #0F3489;
+  --color-primary-800: #0A245F;
+  --color-primary-900: #061538;
+
+  /* ─── Accent / Bronze (onboarding primary actions) ─── */
+  --color-accent-bronze-50:  #FDF8F3;
+  --color-accent-bronze-100: #F9ECD8;
+  --color-accent-bronze-200: #F0D5AD;
+  --color-accent-bronze-300: #E5B87A;
+  --color-accent-bronze-400: #D9994B;
+  --color-accent-bronze-500: #C69A68; /* bronze accent */
+  --color-accent-bronze-600: #A87D52;
+  --color-accent-bronze-700: #855E3D;
+  --color-accent-bronze-800: #63432B;
+  --color-accent-bronze-900: #422D1D;
+
+  /* ─── Landing Screen Colors (exact design spec) ─── */
+  --color-landing-charcoal:  #111318;
+  --color-landing-indigo:    #1a162e;
+  --color-landing-bronze:    #2d2438;
+  --color-landing-text-warm: #F0ECE5;
+  --color-landing-text-dim:  #B8B0A8;
+
+  /* ─── Neutral ─── */
+  --color-neutral-0:   #FFFFFF;
+  --color-neutral-50:  #F8FAFC;
+  --color-neutral-100: #F1F5F9;
+  --color-neutral-200: #E2E8F0;
+  --color-neutral-300: #CBD5E1;
+  --color-neutral-400: #94A3B8;
+  --color-neutral-500: #64748B;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1E293B;
+  --color-neutral-900: #0F172A;
+
+  /* ─── Semantic ─── */
+  --color-success-50:  #ECFDF5;
+  --color-success-500: #0E9F6E;
+  --color-success-700: #047857;
+
+  --color-warning-50:  #FFFBEB;
+  --color-warning-500: #F59E0B;
+  --color-warning-700: #B45309;
+
+  --color-danger-50:   #FEF2F2;
+  --color-danger-500:  #E02424;
+  --color-danger-700:  #B91C1C;
+
+  --color-info-50:     #EFF6FF;
+  --color-info-500:    #3B82F6;
+  --color-info-700:    #1D4ED8;
+
+  /* ─── Surfaces (semantic aliases) ─── */
+  --color-bg:            var(--color-neutral-50);
+  --color-surface:       var(--color-neutral-0);
+  --color-surface-alt:   var(--color-neutral-100);
+  --color-border:        var(--color-neutral-200);
+  --color-border-strong: var(--color-neutral-300);
+
+  /* ─── Text ─── */
+  --color-text-primary:   var(--color-neutral-900);
+  --color-text-secondary: var(--color-neutral-600);
+  --color-text-muted:     var(--color-neutral-500);
+  --color-text-inverse:   var(--color-neutral-0);
+  --color-text-link:      var(--color-primary-500);
+
+  /* ─── Interactive states ─── */
+  --color-focus-ring:           var(--color-primary-400);
+  --color-hover-tint:           var(--color-primary-50);
+  --color-selected-bg:          var(--color-primary-50);
+  --color-selected-border:      var(--color-primary-500);
+
+  --color-accent-bronze-hover:  var(--color-accent-bronze-600);
+  --color-accent-bronze-active: var(--color-accent-bronze-700);
+  --color-accent-bronze-focus:  var(--color-accent-bronze-400);
+  --color-accent-bronze-bg:     var(--color-accent-bronze-50);
+  --color-accent-bronze-border: var(--color-accent-bronze-500);
+
+  /* ─── Typography — Persian font stack ─── */
+  --font-family-base: 'Vazirmatn Variable', 'Vazirmatn', 'IRANSansX', 'Tahoma', 'Segoe UI', system-ui, sans-serif;
+  --font-family-mono: 'Vazirmatn Variable', 'Vazirmatn', 'JetBrains Mono', 'Consolas', monospace;
+
+  --text-display: 32px;
+  --text-h1:      26px;
+  --text-h2:      22px;
+  --text-h3:      18px;
+  --text-body-lg: 16px;
+  --text-body:    15px; /* base */
+  --text-body-sm: 14px;
+  --text-caption: 13px;
+  --text-micro:   12px;
+
+  --leading-tight:  1.35;
+  --leading-normal: 1.75;
+  --leading-loose:  1.9;
+
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+
+  /* ─── Spacing (4px base grid) ─── */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  --gutter-mobile:  16px;
+  --gutter-tablet:  24px;
+  --gutter-desktop: 32px;
+
+  /* ─── Density (workspace overhaul D-U6: dense professional controls/rows) ─── */
+  --control-height: 36px;
+  --control-height-sm: 30px;
+  --row-height: 40px;
+  --row-height-compact: 36px;
+  --topbar-height: 64px;
+  --sidebar-width: 256px;
+  --sidebar-width-collapsed: 64px;
+  --content-max-width:      560px; /* questionnaire, forms */
+  --content-max-width-wide: 960px; /* result screen, app shell */
+
+  /* ─── Border radius ─── */
+  --radius-xs:   4px;   /* inputs, chips */
+  --radius-sm:   8px;   /* buttons, cards */
+  --radius-md:   12px;  /* option cards, modals */
+  --radius-lg:   16px;  /* hero cards */
+  --radius-full: 9999px; /* pills, avatars */
+
+  /* ─── Elevation (symmetric vertical offsets only — no directional shadows) ─── */
+  --shadow-0: none;
+  --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-2: 0 2px 8px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-3: 0 8px 24px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --shadow-4: 0 16px 40px rgba(15, 23, 42, 0.14);
+
+  /* ─── Motion ─── */
+  --ease-standard:   cubic-bezier(0.2, 0, 0, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0, 1);
+  --ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
+
+  --duration-instant: 100ms;
+  --duration-fast:    180ms;
+  --duration-normal:  260ms;
+  --duration-slow:    400ms;
+
+  /* ────────────────────────────────────────────────────────────────
+     LEGACY ALIASES — kept so pre-existing components keep rendering.
+     Map onto the new tokens above. Remove in Wave 3 after consumers migrate.
+     ──────────────────────────────────────────────────────────────── */
+  --color-ink: var(--color-neutral-900);
+  --color-ink-soft: var(--color-neutral-700);
+  --color-muted: var(--color-neutral-500);
+  --color-surface-hover: var(--color-neutral-50);
+  --color-border-focus: var(--color-primary-500);
+  --color-background: var(--color-neutral-100);
+  --color-background-inverse: var(--color-neutral-900);
+
+  --color-credit: var(--color-success-700);
+  --color-debit: var(--color-danger-700);
+  --color-positive: var(--color-success-700);
+  --color-negative: var(--color-danger-700);
+  --color-warning: var(--color-warning-700);
+  --color-info: var(--color-info-700);
+  --color-money-text: var(--color-neutral-900);
+
+  --color-success: var(--color-success-700);
+  --color-error: var(--color-danger-700);
+  --color-success-bg: var(--color-success-50);
+  --color-error-bg: var(--color-danger-50);
+
+  --font-sans: var(--font-family-base);
+  --font-mono: var(--font-family-mono);
+  --font-sans-heading: var(--font-sans);
+
+  --text-xs: 0.75rem;
+  --text-xs-lh: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm-lh: 1.25rem;
+  --text-base: 1rem;
+  --text-base-lh: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg-lh: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl-lh: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl-lh: 2rem;
+
+  --font-weight-normal: var(--weight-regular);
+  --font-weight-medium: var(--weight-medium);
+  --font-weight-semibold: var(--weight-semibold);
+  --font-weight-bold: var(--weight-bold);
+
+  --line-height-tight: var(--leading-tight);
+  --line-height-normal: 1.5;
+
+  --space-0: 0;
+
+  --shadow-sm: var(--shadow-1);
+  --shadow-md: var(--shadow-2);
+  --shadow-lg: var(--shadow-3);
+
+  /* ─── money ─── */
+  --money-decimals: 2;
+  --money-align: start;
+  --money-min-width: 6rem;
+
+  /* ─── Onboarding dark-mode tokens ─── */
+  --color-onboarding-bg: #0A0F1E;
+  --color-onboarding-surface-1: #0F172A;
+  --color-onboarding-surface-2: #162036;
+  --color-onboarding-border: rgba(255, 255, 255, 0.08);
+
+  --color-onboarding-text-primary: #F1F5F9;
+  --color-onboarding-text-secondary: #A8B3C7;
+  --color-onboarding-text-tertiary: #7C8AA5;
+
+  --color-onboarding-accent: #3B82F6;
+  --color-onboarding-accent-hover: #2F6FE0;
+  --color-onboarding-accent-pressed: #2459BF;
+  --color-onboarding-accent-glow: rgba(59, 130, 246, 0.35);
+
+  /* ─── Background layer: Win11 "Bloom" wallpaper (single definition) ───
+     Layer order on the landing/login screens:
+       z-0  wallpaper (fully visible — the empty space behind the content)
+       z-0  scrim (transparent in the middle; darkens only top/bottom edges
+            so white foreground text stays legible)
+       z-10 foreground content (bubbles / login column)
+     Custom properties MUST live inside :root — declarations at stylesheet
+     top level are dropped by the parser. The wallpaper gradient must be
+     applied with `background-image`, never `background-color`
+     (see .wallpaper-bg below). */
+  --color-wallpaper-base: #0A3D91;
+  --color-wallpaper-gradient:
+    radial-gradient(ellipse 65% 50% at 74% 24%, rgba(196, 108, 255, 0.55), transparent 62%),
+    radial-gradient(ellipse 58% 48% at 18% 82%, rgba(0, 183, 255, 0.50), transparent 62%),
+    radial-gradient(ellipse 42% 34% at 52% 52%, rgba(255, 255, 255, 0.20), transparent 65%),
+    radial-gradient(ellipse 95% 70% at 50% 118%, rgba(0, 32, 102, 0.55), transparent 70%),
+    linear-gradient(160deg, #0A3D91 0%, #0067C0 38%, #3B2EA6 72%, #701D9E 100%);
+  --color-wallpaper-scrim: linear-gradient(to bottom, rgba(2, 12, 36, 0.20), transparent 30%, transparent 64%, rgba(2, 12, 36, 0.32));
+  --color-wallpaper-scrim-login: rgba(3, 16, 42, 0.28);
+
+  /* ─── Foreground surfaces on the wallpaper: light acrylic ─── */
+  --color-landing-surface: rgba(255, 255, 255, 0.30);
+  --color-landing-surface-hover: rgba(255, 255, 255, 0.44);
+  --color-landing-border: rgba(255, 255, 255, 0.55);
+  --color-landing-border-hover: rgba(255, 255, 255, 0.90);
+
+  /* ─── Profile template accent colors (avatar discs) ─── */
+  --color-template-minimal: var(--color-success-500);
+  --color-template-standard: var(--color-primary-500);
+  --color-template-full: #A855F7;
+  --color-template-dev: var(--color-warning-500);
+
+  /* ─── Auth primitives (S-136) ─── */
+  --auth-input-height: 44px;
+  --auth-input-radius: 10px;
+  --auth-focus-ring: 0 0 0 3px rgba(245, 158, 11, 0.15);
+  --auth-avatar-tile: 48px;
+}
+
+/* ─── Workspace scope (S-034 D-048, refined S-035 D-049): dark-only charcoal,
+   solid copper primary + deep teal secondary. Active ONLY while AppShell is
+   mounted ([data-workspace] on its root). The :root:has(...) selector makes
+   Base UI portals (rendered to <body>: dialogs, selects, popovers, toasts,
+   sheet) inherit the same variables; entry/onboarding routes never mount
+   AppShell, so :root stays light blue for the frozen entry windows (D-U1). ─── */
+:is(:root:has([data-workspace]), [data-workspace]) {
+  color-scheme: dark;
+
+  /* copper primary ramp (workspace replaces the blue scale) */
+  --color-primary-50: #FBF1E6;
+  --color-primary-100: #F3DEC8;
+  --color-primary-200: #E7BE93;
+  --color-primary-300: #DB9C5F;
+  --color-primary-400: #CE8A47;
+  --color-primary-500: #C27A3A;
+  --color-primary-600: #A9662E;
+  --color-primary-700: #8A5224;
+  --color-primary-800: #653D1C;
+  --color-primary-900: #402713;
+
+  /* deep teal secondary (data/info hue; NOT a brand green — design.md §3) */
+  --color-teal-300: #6FB3AB;
+  --color-teal-500: #2F6F6A;
+  --color-teal-600: #27615C;
+  --color-info-500: #3E8A82;
+
+  /* charcoal surfaces — achromatic steps, alpha borders */
+  --color-bg: #222222;
+  --color-surface: #181818;
+  --color-surface-alt: #2B2B2B;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.16);
+
+  --color-text-primary: #ECECF1;
+  --color-text-secondary: #A6ABB6;
+  --color-text-muted: #878C97;
+  --color-text-inverse: #201409;
+  --color-text-link: var(--color-primary-300);
+
+  --color-focus-ring: var(--color-primary-300);
+  --color-hover-tint: rgba(194, 122, 58, 0.10);
+  --color-selected-bg: rgba(194, 122, 58, 0.16);
+  --color-selected-border: var(--color-primary-400);
+
+  --color-success-50: #022C22;
+  --color-warning-50: #422006;
+  --color-danger-50: #450A0A;
+  --color-info-50: #0E2B28;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 2px 8px rgba(0, 0, 0, 0.40), 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-3: 0 8px 24px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-4: 0 16px 40px rgba(0, 0, 0, 0.50);
+
+  /* shadcn bridge: secondary buttons = solid deep teal (workspace only) */
+  --color-secondary: #2F6F6A;
+
+  /* legacy aliases resolve through the workspace palette */
+  --color-ink: #ECECF1;
+  --color-ink-soft: #A6ABB6;
+  --color-muted: #878C97;
+  --color-surface-hover: var(--color-surface-alt);
+  --color-border-focus: var(--color-primary-300);
+  --color-background: #101114;
+  --color-background-inverse: #ECECF1;
+
+  --color-credit: var(--color-success-500);
+  --color-debit: var(--color-danger-500);
+  --color-positive: var(--color-success-500);
+  --color-negative: var(--color-danger-500);
+  --color-warning: var(--color-warning-500);
+  --color-info: var(--color-info-500);
+  --color-money-text: #ECECF1;
+
+  --color-success: var(--color-success-500);
+  --color-error: var(--color-danger-500);
+  --color-success-bg: var(--color-success-50);
+  --color-error-bg: var(--color-danger-50);
+
+  /* ─── Financial settings Zinc + Amber dark palette (S-152) ─── */
+  --fs-bg-canvas: #0F1115;
+  --fs-bg-card: #1A1E27;
+  --fs-bg-card-hover: #1D2129;
+  --fs-bg-control: #1E1E1E;
+  --fs-bg-control-hover: #282E3B;
+  --fs-bg-control-active: #2E3442;
+  --fs-text-primary: #F4F5F7;
+  --fs-text-secondary: #A6ADBB;
+  --fs-text-muted: #8E96A8;
+  --fs-accent: #F59E0B;
+  --fs-accent-hover: #FBBF24;
+  --fs-accent-soft: rgba(245, 158, 11, 0.12);
+  --fs-accent-border: rgba(245, 158, 11, 0.35);
+  --fs-success: #10B981;
+  --fs-danger: #EF4444;
+  --fs-info: #60A5FA;
+  --fs-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* ─── Persian-first RTL base ─── */
+html {
+  font-family: var(--font-family-base);
+  direction: rtl;
+  lang: fa;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  line-height: var(--leading-normal);
+  font-size: var(--text-body);
+  text-align: start;
+  word-spacing: 0.03em;
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* No letter-spacing on Persian text — breaks cursive joining (spec §3.2).
+   Latin-only exceptions (e.g. license key) opt back in with a higher-specificity class. */
+h1, h2, h3, h4, h5, h6, p, span, a, label, li, button, input, textarea, select {
+  letter-spacing: 0;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+}
+
+/* ─── utility classes (consumed by legacy components) ─── */
+.money {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: var(--money-align);
+  color: var(--color-money-text);
+}
+.money.credit { color: var(--color-credit); }
+.money.debit { color: var(--color-debit); }
+.money.positive { color: var(--color-positive); }
+.money.negative { color: var(--color-negative); }
+
+/* ─── Wallpaper application classes ───
+   Gradients assigned through Tailwind's `bg-[var(--…)]` land on
+   `background-color`, which cannot hold a gradient and computes to
+   transparent. Always apply the wallpaper/scrim through these classes. */
+.wallpaper-bg {
+  background-image: var(--color-wallpaper-gradient);
+  background-color: var(--color-wallpaper-base);
+}
+.wallpaper-scrim {
+  background-image: var(--color-wallpaper-scrim);
+}
+
+/* ─── Landing → sign-in transition ─── */
+@keyframes login-enter {
+  from { opacity: 0; transform: translateY(18px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.login-enter {
+  animation: login-enter 0.35s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+/* ─── Sign-in error feedback ─── */
+@keyframes login-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+.login-shake {
+  animation: login-shake 0.4s ease-in-out;
+}
+
+/* ─── Onboarding animations ─── */
+@keyframes noise-shift {
+  0% { background-position: 0 0; }
+  10% { background-position: 10% 5%; }
+  20% { background-position: 20% 15%; }
+  30% { background-position: 30% 5%; }
+  40% { background-position: 40% 20%; }
+  50% { background-position: 50% 10%; }
+  60% { background-position: 60% 0%; }
+  70% { background-position: 70% 15%; }
+  80% { background-position: 80% 5%; }
+  90% { background-position: 90% 20%; }
+  100% { background-position: 100% 10%; }
+}
+
+/* ─── reduced motion (spec §8.5) ─── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

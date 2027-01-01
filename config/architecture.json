@@ -1,0 +1,27 @@
+{
+  "thresholds": {
+    "maxLines": 300,
+    "maxExports": 5,
+    "docStaleDays": 30
+  },
+  "layers": {
+    "domain": ["src-tauri/src/domain/"],
+    "application": ["src-tauri/src/application/"],
+    "infrastructure": [
+      "src-tauri/src/infrastructure/",
+      "src-tauri/src/db/",
+      "src-tauri/src/migrations/"
+    ],
+    "presentation": ["src-tauri/src/commands/", "src/"]
+  },
+  "excludedPaths": ["scripts/", "tests/", ".git/", "src-tauri/target/"],
+  "scoring": {
+    "weights": {
+      "commits": 20,
+      "prefix": 15,
+      "recon": 25,
+      "research": 20,
+      "architecture": 20
+    }
+  }
+}

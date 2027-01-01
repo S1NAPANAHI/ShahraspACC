@@ -1,0 +1,5 @@
+/* Onboarding tokens are now unified with the main app design system.
+   The single source of truth is src/styles/tokens.css (design spec §3).
+   This file is kept so `import './styles/tokens.css'` in onboarding/App.tsx
+   keeps working; it simply re-exports the unified Persian-first RTL tokens. */
+@import "../../styles/tokens.css";

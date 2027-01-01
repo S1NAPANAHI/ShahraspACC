@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+src-tauri/target/
+release/
+
+# Generated / tooling state
+.compliance/
+src-tauri/gen/
+.kilo/
+.kila/
+sessions/
+templates/
+
+# Local env / secrets
+*.local
+.env
+.env.*
+!.env.example
+
+# Agent / workflow artifacts (not shipped in the clean app repo)
+PROMPTS.md
+MULTI_AGENT_GUIDE.md
+INTEGRATION (bonus).md
+kila.jsonc
+environment.yml
+AGENTS.md
+WORKFLOW.md
+QUICKSTART.md
+VERIFY.md
+llms.md
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swpb5bf2e54cb654f7b/
+kilo.jsonc

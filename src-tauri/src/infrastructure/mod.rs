@@ -1,0 +1,19 @@
+pub mod account_repo;
+pub mod cheque_repo;
+pub mod contact_repo;
+pub mod db;
+pub mod document_repo;
+pub mod expense_repo;
+pub mod fiscal_period_repo;
+pub mod fx_repo;
+pub mod invoice_repo;
+pub mod journal_repo;
+pub mod payment_method_repo;
+pub mod posting_repo;
+pub mod product_repo;
+pub mod repair_log_repo;
+pub mod report_repo;
+pub mod settings_repo;
+
+pub mod document_numbering_repo;
+pub mod notification_repo;

@@ -1,0 +1,237 @@
+{
+  "nodes": {
+    "q_activity": {
+      "label": "کسب‌وکار شما بیشتر چه چیزی می‌فروشد؟",
+      "options": [
+        {
+          "id": "activity_products",
+          "label": "کالای فیزیکی (مغازه، عمده‌فروشی، پخش)",
+          "next": "q_retail_stock"
+        },
+        {
+          "id": "activity_services",
+          "label": "خدمات (مشاوره، تعمیر، فنی)",
+          "next": "q_service_billing"
+        },
+        {
+          "id": "activity_manufacturing",
+          "label": "محصولی که خودتان تولید می‌کنید",
+          "next": "q_manufacturing_mode"
+        },
+        {
+          "id": "activity_contracting",
+          "label": "پیمانکاری / پروژه‌ای",
+          "next": "q_contracting_billing"
+        },
+        { "id": "activity_hybrid", "label": "هم کالا هم خدمات", "next": "q_hybrid_mix" }
+      ],
+      "denominator": 8
+    },
+    "q_retail_stock": {
+      "label": "موجودی کالا را خودتان نگه می‌دارید؟",
+      "options": [
+        { "id": "stock_single", "label": "بله، یک انبار همان‌جا", "next": "q_retail_tracking" },
+        {
+          "id": "stock_multi",
+          "label": "بله، بیش از یک انبار یا شعبه",
+          "next": "q_retail_tracking"
+        },
+        { "id": "stock_none", "label": "نه، فقط سفارش مشتری را می‌دهم", "next": "q_retail_channel" }
+      ],
+      "denominator": 8
+    },
+    "q_retail_tracking": {
+      "label": "نیاز به ردیابی تاریخ انقضا، شماره دسته یا شماره سریال دارید؟",
+      "options": [
+        {
+          "id": "track_batch",
+          "label": "بله، تاریخ انقضا یا شماره دسته",
+          "next": "q_retail_channel"
+        },
+        {
+          "id": "track_serial",
+          "label": "بله، شماره سریال (مثل لوازم برقی)",
+          "next": "q_retail_channel"
+        },
+        { "id": "track_none", "label": "نه، نیازی نیست", "next": "q_retail_channel" }
+      ],
+      "denominator": 8
+    },
+    "q_retail_channel": {
+      "label": "بیشتر چطور می‌فروشید؟",
+      "options": [
+        { "id": "channel_pos", "label": "حضوری، پشت صندوق", "next": "q_payroll" },
+        {
+          "id": "channel_wholesale",
+          "label": "به کسب‌وکارها، با فاکتور و حساب باز",
+          "next": "q_payroll"
+        },
+        { "id": "channel_online", "label": "آنلاین، سفارش از راه دور", "next": "q_payroll" },
+        { "id": "channel_mixed", "label": "ترکیبی از این‌ها", "next": "q_payroll" }
+      ],
+      "denominator": 8
+    },
+    "q_service_billing": {
+      "label": "صورت‌حساب مشتری را چطور صادر می‌کنید؟",
+      "options": [
+        {
+          "id": "svc_billing_project",
+          "label": "بر اساس پروژه یا قرارداد مشخص",
+          "next": "q_service_costing"
+        },
+        {
+          "id": "svc_billing_time",
+          "label": "بر اساس ساعت کار یا نفر-روز",
+          "next": "q_service_costing"
+        },
+        {
+          "id": "svc_billing_simple",
+          "label": "فاکتور ساده برای هر خدمت",
+          "next": "q_service_costing"
+        }
+      ],
+      "denominator": 7
+    },
+    "q_service_costing": {
+      "label": "هزینه‌های هر پروژه (مواد، دستمزد، ایاب‌وذهاب) را جدا نگه می‌دارید؟",
+      "options": [
+        {
+          "id": "svc_cost_yes",
+          "label": "بله، می‌خواهم بدانم هر پروژه چقدر سود داشت",
+          "next": "q_payroll"
+        },
+        {
+          "id": "svc_cost_no",
+          "label": "نه، همین که درآمد و هزینه کل را ببینم کافی است",
+          "next": "q_payroll"
+        }
+      ],
+      "denominator": 7
+    },
+    "q_manufacturing_mode": {
+      "label": "برای تولید، دستور ساخت و لیست مواد اولیه لازم دارید؟",
+      "helper": "اگر می‌خواهید قیمت تمام‌شدهٔ هر محصول دقیق محاسبه شود، گزینهٔ اول را انتخاب کنید.",
+      "options": [
+        {
+          "id": "mfg_full",
+          "label": "بله، با دستور ساخت و محاسبهٔ قیمت تمام‌شده",
+          "next": "q_manufacturing_channel"
+        },
+        {
+          "id": "mfg_light",
+          "label": "نه، فقط موجودی مواد اولیه و محصول نهایی را می‌خواهم",
+          "next": "q_manufacturing_channel"
+        }
+      ],
+      "denominator": 7
+    },
+    "q_manufacturing_channel": {
+      "label": "محصول نهایی را بیشتر چطور می‌فروشید؟",
+      "options": [
+        { "id": "mfg_direct", "label": "خودم به مشتری نهایی", "next": "q_payroll" },
+        {
+          "id": "mfg_distributors",
+          "label": "از طریق توزیع‌کنندگان یا عمده‌فروشان",
+          "next": "q_payroll"
+        },
+        { "id": "mfg_export", "label": "بخشی از فروش صادراتی است", "next": "q_payroll" }
+      ],
+      "denominator": 7
+    },
+    "q_contracting_billing": {
+      "label": "صورت‌حساب کارفرما را چطور صادر می‌کنید؟",
+      "options": [
+        {
+          "id": "contract_progress",
+          "label": "بر اساس درصد پیشرفت کار",
+          "next": "q_contracting_subcontract"
+        },
+        {
+          "id": "contract_milestone",
+          "label": "بر اساس مرحله‌های قرارداد",
+          "next": "q_contracting_subcontract"
+        },
+        {
+          "id": "contract_fixed",
+          "label": "فاکتور ثابت، بدون ریز مراحل",
+          "next": "q_contracting_subcontract"
+        }
+      ],
+      "denominator": 7
+    },
+    "q_contracting_subcontract": {
+      "label": "با پیمانکار جزء کار می‌کنید و هزینه‌هایشان را جدا می‌خواهید؟",
+      "options": [
+        { "id": "contract_sub_yes", "label": "بله", "next": "q_payroll" },
+        { "id": "contract_sub_no", "label": "نه", "next": "q_payroll" }
+      ],
+      "denominator": 7
+    },
+    "q_hybrid_mix": {
+      "label": "بیشتر درآمد شما از کدام بخش است؟",
+      "options": [
+        { "id": "hybrid_mostly_products", "label": "بیشتر از فروش کالا", "next": "q_retail_stock" },
+        {
+          "id": "hybrid_mostly_services",
+          "label": "بیشتر از ارائهٔ خدمات",
+          "next": "q_service_billing"
+        }
+      ],
+      "denominator": 8
+    },
+    "q_payroll": {
+      "label": "کارمند دارید؟",
+      "options": [
+        {
+          "id": "payroll_yes_in_app",
+          "label": "بله، می‌خواهم حقوق و دستمزد هم در نرم‌افزار باشد",
+          "next": "q_finance_headcount"
+        },
+        {
+          "id": "payroll_yes_elsewhere",
+          "label": "بله، ولی حقوق را جای دیگری انجام می‌دهم",
+          "next": "q_finance_headcount"
+        },
+        { "id": "payroll_no", "label": "کارمند ندارم", "next": "q_finance_headcount" }
+      ],
+      "denominator": 6
+    },
+    "q_finance_headcount": {
+      "label": "چند نفر در امور مالی و حسابداری کار می‌کنند؟",
+      "options": [
+        { "id": "fin_zero", "label": "هیچ‌کس؛ خودم گاهی", "next": "q_locations" },
+        { "id": "fin_one", "label": "یک نفر", "next": "q_locations" },
+        { "id": "fin_two_plus", "label": "دو نفر یا بیشتر", "next": "q_locations" }
+      ],
+      "denominator": 5
+    },
+    "q_locations": {
+      "label": "چند مکان (شعبه، انبار، دفتر) دارید؟",
+      "options": [
+        { "id": "loc_one", "label": "فقط یک مکان", "next": "q_payment" },
+        { "id": "loc_two_three", "label": "دو تا سه مکان", "next": "q_payment" },
+        { "id": "loc_four_plus", "label": "بیش از سه مکان", "next": "q_payment" }
+      ],
+      "denominator": 4
+    },
+    "q_payment": {
+      "label": "مشتری‌ها چطور پرداخت می‌کنند؟",
+      "options": [
+        { "id": "pay_cash", "label": "فقط نقدی یا کارت", "next": "q_sana" },
+        { "id": "pay_credit_simple", "label": "مهلت پرداخت ساده، بدون چک", "next": "q_sana" },
+        { "id": "pay_cheques", "label": "چک مدت‌دار هم می‌گیرم", "next": "q_sana" }
+      ],
+      "denominator": 3
+    },
+    "q_sana": {
+      "label": "چه زمانی باید به سامانهٔ مودیان (سانا) وصل شوید؟",
+      "helper": "اگر مطمئن نیستید، گزینهٔ آخر را انتخاب کنید.",
+      "options": [
+        { "id": "sana_now", "label": "همین حالا، اجباری شده", "next": "RESULT" },
+        { "id": "sana_soon", "label": "تا چند ماه آینده", "next": "RESULT" },
+        { "id": "sana_unknown", "label": "مطمئن نیستم", "next": "RESULT" }
+      ],
+      "denominator": 1
+    }
+  }
+}

@@ -1,0 +1,22 @@
+pub mod accounts;
+pub mod cheques;
+pub mod contact;
+pub mod document;
+pub mod expense;
+pub mod fiscal_period;
+pub mod fx;
+pub mod invoice;
+pub mod journal;
+pub mod payment_method;
+pub mod persian_normalization;
+pub mod ports;
+pub mod posting;
+pub mod product;
+pub mod repair;
+pub mod repair_inventory;
+pub mod reports;
+pub mod rial_toman;
+pub mod settings;
+
+pub mod document_numbering;
+pub mod notification;
