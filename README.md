@@ -71,6 +71,9 @@ on `windows-latest`. Pushing a `v*` tag builds and publishes a GitHub Release wi
 direct download links. Dispatching the workflow manually builds a draft release/test
 artifact instead. Build artifacts are not committed to the repo.
 
+A manual `.github/workflows/smoke-test-windows.yml` run downloads a release installer,
+silently installs it, launches the app, verifies the window title, and uninstalls it.
+
 ## Local-only data
 
 - All data lives in a local SQLite database on the user's machine.
