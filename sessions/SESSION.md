@@ -1,66 +1,58 @@
-# sessions/SESSION.md — S-174: fix `onboarding_complete_setup` businessName contract
+# sessions/SESSION.md — S-175: release v0.1.2 with the S-174 profile-creation fix
 
 ## Status
 
-Fixed and verified. The hook now sends camelCase `businessName`/`fiscalYearStart`/`coaTemplate`/`securityAnswers`, the fake backend enforces the Tauri contract, and the UI shows a clean Persian message for Tauri serialization failures while logging the raw error. Onboarding is 41/41 and the build passes. Commit `6e54e77`.
+In progress. S-174 is committed and pushed (`0fc235e` on `origin/main`). This session bumps the app to `0.1.2`, builds/publishes the replacement Windows release, runs the installer smoke test, and updates release records.
 
 ## Objective
 
-- Fix the runtime error `missing required key businessName` when creating a profile.
-- Ensure `onboarding_complete_setup` is invoked with camelCase `businessName` (and the other
-  camelCase command args) and a non-empty trimmed value.
-- Keep the Business Name input, RTL label, empty validation, and state binding in the form.
-- Log the raw IPC error and show a clean Persian error for Tauri serialization/contract failures.
-- Add regression tests that enforce the camelCase contract and the empty/filled validation cases.
-- Commit locally; do not tag/release unless the user asks.
+- Push all S-174 work (already pushed as `0fc235e`).
+- Bump `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml` to `0.1.2`.
+- Commit/push, tag `v0.1.2`, trigger the existing Windows CI build, publish NSIS + MSI, and run the smoke test.
+- Verify asset URLs/SHA-256, update release notes/records, and commit/push the final records.
+- Keep `v0.1.1` as prior history; `v0.1.2` is the replacement/latest build.
 
 ## Constraints / do-not-touch
 
-- Keep backend `business_name: String` required; the data model requires a business name and the
-  form collects it. Do not make the backend optional or silently default it.
-- Do not change migrations, backend logic, dependencies, or the macOS-inspired profile selection UI.
-- The mock handler accepts both key styles, but the fake backend/test contract must mimic real Tauri camelCase.
-- No new dependencies. No build artifacts committed.
-- `npm run verify:full` remains red from pre-existing god-module/ESLint/cargo debt; use targeted
-  onboarding tests, build, and project checks as the S-174 gates.
+- No new dependencies, backend/migration changes, code signing, or auto-updater.
+- Do not delete or rewrite `v0.1.1`; it remains prior history.
+- Do not commit build artifacts, `.db`, credentials, or generated installer files.
+- `npm run verify:full` remains red from pre-existing god-module/ESLint/cargo debt; use CI build + smoke as release gates.
+- The S-174 fix is already in `0fc235e`; no app source changes are expected for S-175.
 
 ## Context files read in order
 
-1. `sessions/SESSION.md` (S-173)
+1. `sessions/SESSION.md` (S-174)
 2. `docs/STATE.md`
-3. `docs/MAP.md` (L1/L4 onboarding rows/header)
-4. `docs/BACKEND_DATA_PIPELINES.md` (onboarding/data-flow rows)
-5. `docs/DECISIONS.md` (D-118/D-123/index)
-6. `docs/LESSONS.md` (index/L-035)
-7. `docs/CONVENTIONS.md` (commands, typing, tests)
-8. `docs/PROJECT.md` (release/constraints)
+3. `docs/MAP.md` (header/L1/L4)
+4. `docs/BACKEND_DATA_PIPELINES.md` (onboarding/IPC context)
+5. `docs/DECISIONS.md` (D-118/D-123/D-124/index)
+6. `docs/LESSONS.md` (index/L-035/L-036)
+7. `docs/CONVENTIONS.md`
+8. `docs/PROJECT.md` (release policy)
 9. `docs/ROADMAP.md` (onboarding row/changelog)
-10. `src-tauri/src/commands/onboarding.rs` (`onboarding_complete_setup`/`complete_setup_inner`)
-11. `src/onboarding/hooks/useCreateProfile.ts` + test
-12. `src/onboarding/screens/CreateProfileScreen.tsx` + test
-13. `src/onboarding/utils/errors.ts` + test
-14. `src/lib/mock/onboardingHandlers.ts`
+10. `.github/workflows/build-windows.yml` and `smoke-test-windows.yml`
+11. `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`
+12. `gh release view v0.1.1` metadata/assets
 
 ## Acceptance criteria
 
 | # | Criterion | Result | Evidence |
 |---|-----------|--------|----------|
-| 1 | `createProfile` invokes `onboarding_complete_setup` with camelCase `businessName`, `fiscalYearStart`, `coaTemplate`, `securityAnswers`, and the other expected keys | ✅ | Hook test exact camelCase object; fake backend enforces all 7 keys (9/9 hook, 41/41 onboarding) |
-| 2 | Filled form invokes with non-empty trimmed Business Name and succeeds; no `missing required key` error | ✅ | Clean-run integration test; fake backend would throw the original error on snake_case keys |
-| 3 | Empty Business Name shows Persian validation and does not invoke the command | ✅ | New UI test asserts validation text and zero invokes |
-| 4 | Tauri missing-key/serialization error logs raw and shows a clean Persian message, not the raw key error | ✅ | New UI test asserts raw console error and clean alert without `missing required key` |
-| 5 | Onboarding suite/build/project checks pass; macOS profile selection UI untouched | ✅ | 41/41 onboarding; build passes; full suite 149/163 with 14 pre-existing failures; checks pass; LandingScreen untouched |
-| 6 | S-174 records/decision/lesson appended and commit created | ✅ | This commit + clean status after push/commit |
+| 1 | S-174 commits pushed; `origin/main` at S-174 records commit | ✅ | `93a1c60..0fc235e` pushed |
+| 2 | Version `0.1.2` in all three version files; committed | ⏭ pending | version edits + commit |
+| 3 | `v0.1.2` tag pushed; Windows CI builds NSIS + MSI and publishes a non-draft release | ⏭ pending | tag/CI run + `gh release view` |
+| 4 | Published `SHAHRASP_0.1.2_x64-setup.exe` (and MSI) URLs return 200; SHA-256 recorded | ⏭ pending | API/download + hash |
+| 5 | Smoke test installs/launches/verifies/uninstalls `v0.1.2` | ⏭ pending | `smoke-test-windows.yml` success |
+| 6 | Release notes/records/SESSION/STATE/HANDOFF updated with commit/tag/assets/smoke; final records commit/push; clean tree | ⏭ pending | final commit + push |
 
 ## Notes
 
-- `onboarding_complete_setup` signature: `business_name: String, currency: String, fiscal_year_start: String, coa_template: String, username: String, password: String, security_answers: Option<Value>`.
-- Tauri v2 converts Rust snake_case parameters to camelCase command arguments unless `rename_all = "snake_case"` is used; the command has no rename attribute, so `businessName`/`fiscalYearStart`/`coaTemplate`/`securityAnswers` are required. The old hook used snake_case keys; Tauri reported the first missing key (`businessName`), and the other snake_case keys would also be wrong.
-- The form's `validate()` rejects empty `businessName` with a Persian message; the new test locks this down and proves no IPC call occurs.
-- `getErrorMessage` handles string/object/JSON errors; `getOnboardingErrorMessage`/`isTauriContractError` add a focused clean Persian message for Tauri contract/serialization failures while preserving raw console logging.
-- Fake backend now enforces the 7 camelCase keys and throws a Tauri-style missing-key error; the old permissive both-styles mock masked this bug.
-- Full suite: 14 failed / 149 passed (163) across the same 5 pre-existing files; baseline `586f83c` run of those files had 14 failed / 13 passed (27), so no S-174 regressions.
+- `v0.1.1` release: https://github.com/S1NAPANAHI/ShahraspACC/releases/tag/v0.1.1
+- `v0.1.1` NSIS SHA-256: `ea03809ddb3da4404a5da7bbe22ac1c73033224e54879e947b18cb5703cbd0c7`; MSI SHA-256: `1f85f712486641d52e72f6e0257a1f5aa66cc89bb9c064fe491d6c484cf6a6c7`.
+- S-174 fix commit: `6e54e77`; S-174 records: `0fc235e`.
+- Release workflow builds `--target x86_64-pc-windows-msvc --bundles nsis,msi`; installer remains unsigned.
 
 ## Final status
 
-Fixed and verified; committed as `6e54e77` (`S-174: fix onboarding_complete_setup camelCase contract`). The fix is frontend-only (camelCase payload + clean error mapping), with backend `business_name` kept required. No release/tag/push was requested; commit locally and report.
+Pending CI/smoke verification and final records commit.

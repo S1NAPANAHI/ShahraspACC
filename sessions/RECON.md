@@ -1,107 +1,79 @@
-# sessions/RECON.md — S-174: fix `onboarding_complete_setup` businessName contract
+# sessions/RECON.md — S-175: release v0.1.2 with the S-174 fix
 
 ## Session ID and baseline
 
-- Session: S-174
-- Baseline commit: `93a1c60` (S-173 records; `origin/main` after push)
-- researchRequired: [none]
+- Session: S-175
+- Baseline commit: `0fc235e` (S-174 records; `origin/main` after push)
+- researchRequired: [R1, R3, R6] (version-bump false positives from `package.json`)
 
 ## Files inspected
 
-- `src-tauri/src/commands/onboarding.rs` (`onboarding_complete_setup` signature and `complete_setup_inner`)
-- `src/onboarding/hooks/useCreateProfile.ts` and `useCreateProfile.test.ts`
-- `src/onboarding/screens/CreateProfileScreen.tsx` and `CreateProfileScreen.test.tsx`
-- `src/onboarding/utils/errors.ts` and `errors.test.ts`
-- `src/lib/mock/onboardingHandlers.ts` and `src/lib/ipc/onboarding.ts`
-- `docs/MAP.md` (L1/L4 onboarding rows), `docs/ROADMAP.md` (onboarding row/changelog),
-  `docs/DECISIONS.md` (D-118/D-123/index), `docs/LESSONS.md` (index/L-035),
-  `docs/CONVENTIONS.md`, `docs/PROJECT.md`, `docs/STATE.md`, `sessions/SESSION.md` (S-173)
-- `src/onboarding/screens/LandingScreen.tsx` / `ProfileBubble.tsx` (profile-selection UI context)
+- `sessions/SESSION.md` (S-174), `docs/STATE.md`, `docs/MAP.md` (header/L1/L4), `docs/BACKEND_DATA_PIPELINES.md`, `docs/DECISIONS.md` (D-118/D-123/D-124/index), `docs/LESSONS.md` (index/L-035/L-036), `docs/CONVENTIONS.md`, `docs/PROJECT.md`, `docs/ROADMAP.md`
+- `.github/workflows/build-windows.yml`, `.github/workflows/smoke-test-windows.yml`
+- `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` (all `0.1.1`)
+- `gh release view v0.1.1` metadata/assets (NSIS/MSI, SHA-256, timestamps)
+- `src/onboarding/hooks/useCreateProfile.ts` and `CreateProfileScreen.tsx` (S-174 fix context)
+- `git log`/`git status`/`git remote -v` (clean tree, `origin/main` at `0fc235e`)
 
-## Root cause
+## Root cause / task context
 
-`onboarding_complete_setup` is declared with Rust parameters:
-
-```rust
-business_name: String,
-currency: String,
-fiscal_year_start: String,
-coa_template: String,
-username: String,
-password: String,
-security_answers: Option<serde_json::Value>,
-```
-
-Tauri v2 exposes these snake_case Rust parameters to the frontend as camelCase command
-arguments: `businessName`, `currency`, `fiscalYearStart`, `coaTemplate`, `username`,
-`password`, `securityAnswers`.
-
-`createProfile` currently passes `business_name`, `fiscal_year_start`, `coa_template`, and
-`security_answers`. Tauri therefore reports the first missing required key
-(`businessName`); after fixing that key, the other snake_case keys would also be missing.
-The form already has a Business Name input, `formData.businessName`, trimming/validation,
-and a Persian empty-field error, so the UI is not the primary defect. The backend contract
-correctly requires a business name (the data model has `business_name` on users/workspaces);
-the fix is frontend key alignment, not making the backend optional.
+S-174 fixed the `missing required key businessName` runtime error by sending Tauri camelCase keys (`businessName`, `fiscalYearStart`, `coaTemplate`, `securityAnswers`) and enforcing the contract in tests. S-175 is a release follow-up: publish that fix as `v0.1.2` and replace `v0.1.1` as latest. No app source change is expected; this is a version bump plus CI release/smoke/records.
 
 ## Assumptions
 
-- Tauri v2 uses camelCase for these command arguments; the reported `missing required key businessName`
-  confirms the expected key.
-- The Business Name field is part of the required onboarding data model and should stay required.
-- The mock handler accepting both key styles is permissive; the test fake should enforce camelCase like Tauri.
-- A clean contract-error mapper should not swallow real backend/database/duplicate errors.
+- The existing tag-triggered `build-windows.yml` builds NSIS + MSI on `windows-latest` and publishes a non-draft release for `v0.1.2`.
+- The existing smoke-test workflow installs/launches/uninstalls the published NSIS asset.
+- `v0.1.1` remains as prior history; `v0.1.2` is the replacement/latest build.
+- No code signing/auto-updater is available or requested.
 
 ## Risks and fragile areas
 
-- Changing payload keys requires updating the hook test and the screen fake backend; otherwise
-  tests will keep asserting the buggy snake_case contract.
-- The fake backend must mimic Tauri's missing-key behavior or the regression can return.
-- The clean-error mapping must target only Tauri serialization/contract strings, not real
-  `AppError` messages or duplicate-username recovery.
-- No backend/migration/dependency changes; the profile-selection UI should remain untouched.
+- `verify:full` is red from pre-existing god-module/ESLint/cargo debt; CI build + smoke are the release gates.
+- Installer remains unsigned; SmartScreen warnings remain.
+- Version fields must match before tagging; mismatched app/Cargo/tauri versions can confuse the release metadata.
+- A failed CI/publish must not be mistaken for a release; verify the run conclusion and asset state.
+- The S-174 fix is frontend-only; no backend/migration changes are included.
 
 ## Proposed blast radius
 
-- `src/onboarding/hooks/useCreateProfile.ts` (camelCase payload + comment).
-- `src/onboarding/utils/errors.ts` / `errors.test.ts` (contract-error detection/friendly mapper + tests).
-- `src/onboarding/screens/CreateProfileScreen.tsx` (use friendly mapper; log raw).
-- `src/onboarding/CreateProfileScreen.test.tsx` / `useCreateProfile.test.ts` (camelCase contract,
-  empty validation, clean missing-key error).
-- SESSION/RECON/STATE/ROADMAP/DECISIONS/LESSONS records.
-- No backend, migration, dependency, mock production behavior, or profile-selection UI changes.
+- Version metadata only: `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`.
+- Release records: SESSION/RECON/STATE/DECISIONS/ROADMAP/HANDOFF.
+- External: GitHub Release `v0.1.2`, CI runs, tag.
+- No app source/backend/migration/dependency/workflow changes.
 
 ## Open questions
 
-None. The data model and form both require Business Name; keep it required.
+None. The user explicitly asked for another release version; `v0.1.2` is the next sequential version.
 
 ## 7. Web Research Performed
 
 | Trigger | Query | Sources | Findings | Decision impact |
 |---|---|---|---|---|
-| R3 | "Tauri v2 invoke argument naming camelCase Rust snake_case" | Tauri docs, "Calling Rust from the Frontend" (https://tauri.app/develop/calling-rust/, accessed 2027-01-01) | Arguments are passed as a JSON object with camelCase keys by default; snake_case requires `#[tauri::command(rename_all = "snake_case")]`. This command has no `rename_all`, so `businessName`/`fiscalYearStart`/`coaTemplate`/`securityAnswers` are the expected keys. | Confirms the frontend camelCase fix and the decision to keep the backend required; no backend rename is needed. |
+| R1 | "new dependency required for Tauri Windows release" | Local `package.json`/`Cargo.toml`; existing workflows | No new dependency; app version bump and existing NSIS/MSI workflow only. | No R1 dependency review needed. |
+| R3 | "Tauri v2 release workflow/tag-triggered build/smoke" | Tauri docs (https://tauri.app/develop/calling-rust/, accessed 2027-01-01); local `.github/workflows` | Existing tag-triggered build and smoke workflows are sufficient; no new release architecture. | Reuse existing workflows; no D-125 architecture decision. |
+| R6 | "app version bump vs Tauri/React/Rust framework upgrade" | Local `package.json`/`tauri.conf.json`/`Cargo.toml`; Tauri docs | Only the app version changes to 0.1.2; Tauri/React/Rust toolchains are not upgraded. | No R6 migration research needed. |
 
 ## Gap Analysis
 
 | # | Gap | Category | Severity | Why it matters | Recommendation | Needs human decision? |
 |---|---|---|---|---|---|---|
-| 1 | Test fake accepted snake_case keys, so the contract mismatch was not caught | Test coverage | high (repeatable) | The runtime error would regress silently. | Make the fake backend enforce camelCase/Tauri missing-key behavior and add hook/UI contract tests. | no |
-| 2 | Tauri serialization errors were shown raw to users | UX / error handling | medium | Users saw technical key/serialization text instead of a clean message. | Add a focused contract-error mapper and test; keep raw logging. | no |
-| 3 | `verify:full` remains red from pre-existing debt | Verification / build | high (pre-existing) | Full verify cannot be the S-174 gate. | Use targeted onboarding tests/build/checks; record pre-existing debt. | no — pre-existing |
+| 1 | `verify:full` is red from pre-existing god-module/ESLint and 6 cargo document failures; full suite has 14 pre-existing failures | Verification / build | high (pre-existing) | Full verify cannot be the release gate. | Use CI build + smoke; record pre-existing debt; do not fix adjacent code. | no — pre-existing |
+| 2 | No local Windows build/installed app (Linux) | Verification / non-functional | medium | Actual installer/launch behavior needs CI/smoke. | Run `build-windows.yml` and `smoke-test-windows.yml` for `v0.1.2`; inspect logs/assets. | no — CI/smoke |
+| 3 | Installer is unsigned | Security / distribution | medium | SmartScreen warnings remain. | Keep documented; code signing is separate hardening. | no — known limitation |
+| 4 | `v0.1.1` remains downloadable; literal asset replacement is not performed | Release process | low | Users may still access the previous build. | Keep history; `/releases/latest` points to `v0.1.2`. If literal replacement is required, separate approval. | no — prior policy |
 
 ## 11. Recon self-check
 
-- [x] Baseline commit recorded
-- [x] Root cause identified from backend signature + frontend payload
+- [x] Baseline commit/push state recorded
 - [x] Files inspected listed
 - [x] Assumptions stated
 - [x] Risks/fragile areas stated
 - [x] Proposed blast radius stated
 - [x] Open questions stated
-- [x] No web research required
+- [x] Web research recorded for R1/R3/R6
 - [x] Gap Analysis block present with required columns
 - [x] No `<...>` or `{{...}}` placeholders remaining
 
 ## Final status
 
-Root cause confirmed and fixed in commit `6e54e77` (`S-174: fix onboarding_complete_setup camelCase contract`). Onboarding 41/41, build green, full suite 14 pre-existing failures/149 passed. No release/tag/push requested.
+S-174 fix is committed/pushed (`0fc235e`). Version bump/CI release/smoke/records pending.

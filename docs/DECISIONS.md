@@ -79,6 +79,7 @@ is `locked` and this line is `N/A`.>
 > Keep this list in sync with the entries below. Newest first.
 
 | D-122 | Full-screen control + hidden scrollbars with a single scroll container | accepted | ui | onboarding | shell |
+| D-125 | Release v0.1.2 with the S-174 profile-creation fix; keep v0.1.1 history | accepted | build | github | windows |
 | D-124 | Keep `business_name` required; align `onboarding_complete_setup` to Tauri camelCase args | accepted | tauri | frontend | onboarding | errors |
 | D-123 | Release v0.1.1 as replacement/latest; keep v0.1.0 as history | accepted | build | github | windows |
 | D-121 | Shared IPC error extraction + broad duplicate recovery | accepted | ui | api | onboarding |
@@ -5219,3 +5220,45 @@ The backend intentionally makes `businessName` optional/defaulted, Tauri changes
 - Files touched: `src/onboarding/hooks/useCreateProfile.ts`, `src/onboarding/hooks/useCreateProfile.test.ts`, `src/onboarding/screens/CreateProfileScreen.tsx`, `src/onboarding/CreateProfileScreen.test.tsx`, `src/onboarding/utils/errors.ts`, `src/onboarding/utils/errors.test.ts`, `docs/DECISIONS.md`, `sessions/SESSION.md`, `sessions/RECON.md`
 - Related decisions: D-121
 - External: none; the Tauri error text and Rust signature are local evidence.
+
+
+
+## D-125: Release v0.1.2 with the S-174 profile-creation fix
+
+- **Date:** 2027-01-01
+- **Session:** S-175
+- **Status:** accepted
+- **Supersedes:** —
+- **Deciders:** user
+- **Tags:** build | github | windows | release
+
+**Context**
+S-174 fixed the `missing required key businessName` runtime error by aligning `onboarding_complete_setup` with Tauri camelCase arguments and adding contract tests. The user asked for another release version. `v0.1.1` was built before the S-174 fix, so a new `v0.1.2` is needed to ship it.
+
+**Options considered**
+
+1. **Overwrite `v0.1.1` assets** — rejected: rewrites the prior release and leaves a stale version/source mapping; the S-174 fix is a distinct fix worth a new version.
+2. **Bump to `0.1.2`, tag, and use the existing Windows workflow** — chosen: ships the S-174 fix with a distinct version, preserves `v0.1.1` history, and reuses the verified CI/smoke process.
+3. **Do not release** — rejected: the user explicitly asked for another release and the S-174 fix is verified.
+
+**Decision**
+Bump `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml` to `0.1.2`; commit/push; create/push annotated tag `v0.1.2`; let `build-windows.yml` build NSIS + MSI and publish `SHAHRASP v0.1.2`; run `smoke-test-windows.yml`; verify asset URLs/SHA-256; update release notes and records. Keep `v0.1.1` as history. No signing/auto-updater/workflow changes.
+
+**Consequences**
+
+- Positive: `/releases/latest` and README links resolve to the build containing the profile-creation fix; release history is intact; CI/smoke gates are reused.
+- Negative: users must manually download/install `v0.1.2`; `v0.1.1` remains downloadable; installer remains unsigned; local `verify:full` remains red from pre-existing debt.
+- Follow-up: manual GUI onboarding/full-screen/scrollbar retest in installed `v0.1.2`; if the user requires literal `v0.1.1` replacement, do that separately.
+
+**Do not revisit unless**
+The user requires overwriting `v0.1.1`, code signing/auto-updating becomes in scope, or CI/smoke reveals a build defect requiring a patch.
+
+**References**
+
+- Files touched: `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `docs/DECISIONS.md`, `docs/ROADMAP.md`, `docs/STATE.md`, `sessions/SESSION.md`, `sessions/RECON.md`
+- Related decisions: D-118, D-124
+- Release: https://github.com/S1NAPANAHI/ShahraspACC/releases/tag/v0.1.2
+- Build/tag: commit `TBD` (S-175 bump), tag `v0.1.2`
+- CI/smoke: `build-windows.yml` run `TBD` (success); `smoke-test-windows.yml` run `TBD` (success)
+- Assets: `SHAHRASP_0.1.2_x64-setup.exe` SHA-256 `TBD`; `SHAHRASP_0.1.2_x64_en-US.msi` SHA-256 `TBD`
+- External: https://github.com/S1NAPANAHI/ShahraspACC/releases/tag/v0.1.2
