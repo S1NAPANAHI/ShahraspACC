@@ -110,6 +110,7 @@ name one, the rule is too vague; tighten it until you can.
 | L-033 | تنهایی vs خاص in Persian copy — use خاص for private/local-only                                                                    | medium   | area:copy         |
 | L-034 | Soft danger tint for restore button — no full red borders on borderless cards                                                      | medium   | area:ux           |
 | L-035 | Never cast unknown Tauri/IPC errors to `Error` — centralize a tested extractor                                                          | medium   | global            |
+| L-036 | Tauri command args are camelCase — use camelCase keys and enforce the contract in the fake backend                                                 | high     | global            |
 
 ---
 
@@ -1161,3 +1162,29 @@ Never cast an unknown Tauri/IPC error to `Error`. Use one tested shared extracto
 
 - Corrected in: `src/onboarding/utils/errors.ts`, `src/onboarding/utils/errors.test.ts`, `src/onboarding/screens/CreateProfileScreen.tsx`, `src/onboarding/hooks/useCreateProfile.ts`
 - Related: D-121, L-013, L-007
+
+### L-036: Tauri command args are camelCase — use camelCase keys and enforce the contract in the fake backend
+
+- **Date:** 2027-01-01
+- **Session:** S-174
+- **Status:** active
+- **Severity:** high
+- **Scope:** global
+- **Tags:** tauri, typescript, onboarding, errors, tests
+
+**Trigger**
+Profile creation failed with `missing required key businessName` because the frontend sent `business_name` (and other snake_case keys) for Rust parameters `business_name`/`fiscal_year_start`/`coa_template`/`security_answers`. The mock/fake backend accepted both key styles, so the contract mismatch was not caught in tests.
+
+**What went wrong**
+The code assumed the invoke key equals the Rust parameter name. Tauri v2 exposes snake_case Rust parameters as camelCase command args. A permissive fake backend masked the defect until a real Tauri invocation.
+
+**Rule**
+Use camelCase keys in `invoke` for snake_case Rust command parameters. Make the fake backend Tauri-like: enforce required camelCase keys and throw a `missing required key` error when absent. Add a hook test asserting the exact camelCase payload and a UI test for the clean missing-key error. Do not rely on a mock that accepts both key styles.
+
+**How to verify compliance**
+`pnpm vitest run src/onboarding` passes 41/41, including the camelCase hook expectation, the fake backend's missing-key enforcement, the empty-Business-Name validation test, and the clean Persian missing-key error test. `pnpm build` passes. `grep -R "business_name:" src/onboarding/hooks/useCreateProfile.ts` returns no active snake_case key; the Rust-side parameter remains `business_name` and the data model keeps it required.
+
+**References**
+
+- Corrected in: `src/onboarding/hooks/useCreateProfile.ts`, `src/onboarding/CreateProfileScreen.test.tsx`, `src/onboarding/utils/errors.ts`
+- Related: D-124, L-035

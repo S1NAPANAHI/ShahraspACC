@@ -51,13 +51,13 @@ describe('useCreateProfile recovery', () => {
     const result = await createProfile(baseData);
 
     expect(invokeMock).toHaveBeenCalledWith('onboarding_complete_setup', {
-      business_name: 'Test Biz',
+      businessName: 'Test Biz',
       currency: 'RIAL',
-      fiscal_year_start: '03-21',
-      coa_template: 'minimal',
+      fiscalYearStart: '03-21',
+      coaTemplate: 'minimal',
       username: baseData.username,
       password: 'Password123!',
-      security_answers: {},
+      securityAnswers: {},
     });
     expect(result).toBe(created);
   });

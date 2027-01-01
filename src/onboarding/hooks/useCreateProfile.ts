@@ -30,14 +30,16 @@ export async function createProfile(data: CreateProfileData): Promise<Onboarding
   // Single atomic call: workspace + user + COA + sequence + fiscal period.
   // The username is stable across retries so a lost response can be recovered.
   try {
+    // Tauri v2 exposes these Rust snake_case params as camelCase command args.
+    // Sending snake_case here produced "missing required key businessName".
     return await invoke<OnboardingProfile>('onboarding_complete_setup', {
-      business_name: data.businessName,
+      businessName: data.businessName,
       currency: data.currency,
-      fiscal_year_start: data.fiscalYearStart,
-      coa_template: data.coaTemplate,
+      fiscalYearStart: data.fiscalYearStart,
+      coaTemplate: data.coaTemplate,
       username: data.username,
       password: data.password,
-      security_answers: data.securityAnswers,
+      securityAnswers: data.securityAnswers,
     });
   } catch (error) {
     if (!isDuplicateUsernameError(error)) throw error;

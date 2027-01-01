@@ -10,7 +10,7 @@ import { CurrencySegment } from '../components/create-profile/CurrencySegment';
 import { PasswordField } from '../components/create-profile/PasswordField';
 import { SecurityField } from '../components/create-profile/SecurityField';
 import { FooterBar } from '../components/create-profile/FooterBar';
-import { getErrorMessage } from '../utils/errors';
+import { getOnboardingErrorMessage } from '../utils/errors';
 import { inputClass, cardStyle } from '../components/create-profile/ui';
 
 interface CreateProfileScreenProps {
@@ -114,7 +114,7 @@ export default function CreateProfileScreen({
       onSuccess(profile);
     } catch (error) {
       console.error('onboarding_complete_setup failed:', error);
-      setSubmitError('خطا در ایجاد پروفایل: ' + getErrorMessage(error));
+      setSubmitError('خطا در ایجاد پروفایل: ' + getOnboardingErrorMessage(error));
     } finally {
       setIsCreating(false);
     }

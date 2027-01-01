@@ -12,13 +12,13 @@ vi.mock('@tauri-apps/api/core', () => ({ invoke: invokeMock }));
 vi.mock('@/lib/ipc/onboarding', () => ({ listProfiles: listProfilesMock }));
 
 type SetupArgs = {
-  business_name: string;
+  businessName: string;
   currency: string;
-  fiscal_year_start: string;
-  coa_template: string;
+  fiscalYearStart: string;
+  coaTemplate: string;
   username: string;
   password: string;
-  security_answers: Record<string, string>;
+  securityAnswers: Record<string, string>;
 };
 
 class FakeBackend {
@@ -39,6 +39,20 @@ class FakeBackend {
     }
     if (command !== 'onboarding_complete_setup') throw new Error(`unexpected command ${command}`);
     const setup = args as unknown as SetupArgs;
+    const missing = (
+      [
+        'businessName',
+        'currency',
+        'fiscalYearStart',
+        'coaTemplate',
+        'username',
+        'password',
+        'securityAnswers',
+      ] as const
+    ).find(key => !(key in setup));
+    if (missing) {
+      throw `invalid args "${missing}" for command onboarding_complete_setup: command onboarding_complete_setup missing required key ${missing}`;
+    }
     this.setupCalls.push(setup);
     if (this.users.includes(setup.username)) {
       throw this.duplicateStringNext
@@ -68,10 +82,10 @@ class FakeBackend {
     const profile: OnboardingProfile = {
       id: `u_${this.users.length}`,
       username: args.username,
-      business_name: args.business_name,
+      business_name: args.businessName,
       currency: args.currency,
-      fiscal_year_start: args.fiscal_year_start,
-      coa_template: args.coa_template,
+      fiscal_year_start: args.fiscalYearStart,
+      coa_template: args.coaTemplate,
       modules: ['journal'],
       is_dev_mode: false,
     };
@@ -80,9 +94,9 @@ class FakeBackend {
   }
 }
 
-const fillCleanForm = () => {
+const fillCleanForm = (businessName = 'Test Shop') => {
   fireEvent.change(screen.getByPlaceholderText('مثلاً فروشگاه نمونه پارسیان'), {
-    target: { value: 'Test Shop' },
+    target: { value: businessName },
   });
   fireEvent.change(screen.getByPlaceholderText('حداقل ۸ کاراکتر'), {
     target: { value: 'Password123!' },
@@ -135,12 +149,12 @@ describe('CreateProfileScreen onboarding integration', () => {
     expect(listProfilesMock).not.toHaveBeenCalled();
     expect(backend.setupCalls).toHaveLength(1);
     expect(backend.setupCalls[0]).toMatchObject({
-      business_name: 'Test Shop',
+      businessName: 'Test Shop',
       currency: 'RIAL',
-      fiscal_year_start: '03-21',
-      coa_template: 'standard',
+      fiscalYearStart: '03-21',
+      coaTemplate: 'standard',
       password: 'Password123!',
-      security_answers: {
+      securityAnswers: {
         mother_maiden: 'Answer One',
         first_pet: 'Answer Two',
         birth_city: 'Answer Three',
@@ -149,6 +163,33 @@ describe('CreateProfileScreen onboarding integration', () => {
     expect(backend.setupCalls[0].username).toMatch(/^user_[0-9a-f]{8}$/);
     expect(onSuccess).toHaveBeenCalledWith(backend.profiles[0]);
     expectSingleProfileState(backend);
+  });
+
+  it('blocks submission with a Persian validation message when business name is empty', async () => {
+    const onSuccess = vi.fn();
+    render(<CreateProfileScreen isOpen onClose={vi.fn()} onSuccess={onSuccess} />);
+
+    fillCleanForm('');
+    submit();
+
+    expect(await screen.findByText(/نام کسب.*کار الزامی است/)).toBeInTheDocument();
+    expect(invokeMock).not.toHaveBeenCalled();
+    expect(onSuccess).not.toHaveBeenCalled();
+  });
+
+  it('shows a clean Persian error for a Tauri missing-key serialization failure', async () => {
+    backend.failNext =
+      'invalid args "businessName" for command onboarding_complete_setup: command onboarding_complete_setup missing required key businessName';
+    const onSuccess = vi.fn();
+    render(<CreateProfileScreen isOpen onClose={vi.fn()} onSuccess={onSuccess} />);
+
+    fillCleanForm();
+    submit();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('مشکلی در ارسال اطلاعات پروفایل پیش آمد');
+    expect(alert).not.toHaveTextContent('missing required key');
+    expect(onSuccess).not.toHaveBeenCalled();
   });
 
   it('recovers a committed profile after a lost response without creating a duplicate', async () => {

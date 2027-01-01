@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { getErrorMessage, isDuplicateUsernameError } from './errors';
+import {
+  getErrorMessage,
+  getOnboardingErrorMessage,
+  isDuplicateUsernameError,
+  isTauriContractError,
+} from './errors';
 
 describe('getErrorMessage', () => {
   it('returns a plain string rejection unchanged', () => {
@@ -32,6 +37,29 @@ describe('getErrorMessage', () => {
     expect(getErrorMessage(undefined)).toBe('خطای نامشخص؛ لطفاً دوباره تلاش کنید.');
     expect(getErrorMessage(null)).toBe('خطای نامشخص؛ لطفاً دوباره تلاش کنید.');
     expect(getErrorMessage({})).toBe('خطای نامشخص؛ لطفاً دوباره تلاش کنید.');
+  });
+});
+
+describe('isTauriContractError / getOnboardingErrorMessage', () => {
+  it('detects a missing required Tauri command key', () => {
+    const error =
+      'invalid args "businessName" for command onboarding_complete_setup: command onboarding_complete_setup missing required key businessName';
+
+    expect(isTauriContractError(error)).toBe(true);
+    expect(getOnboardingErrorMessage(error)).toBe(
+      'مشکلی در ارسال اطلاعات پروفایل پیش آمد. لطفاً دوباره تلاش کنید.'
+    );
+    expect(getOnboardingErrorMessage(error)).not.toContain('missing required key');
+  });
+
+  it('does not misclassify backend or duplicate-username errors', () => {
+    expect(
+      isTauriContractError({ code: 'invalid_input', message: 'Username already exists' })
+    ).toBe(false);
+    expect(isTauriContractError('database error: disk I/O error')).toBe(false);
+    expect(getOnboardingErrorMessage('database error: disk I/O error')).toBe(
+      'database error: disk I/O error'
+    );
   });
 });
 

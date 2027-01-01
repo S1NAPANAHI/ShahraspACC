@@ -69,6 +69,34 @@ export function getErrorMessage(error: unknown): string {
   return String(error);
 }
 
+const TAURI_CONTRACT_PATTERNS = [
+  'missing required key',
+  'invalid args',
+  'unexpected argument',
+  'unknown argument',
+];
+
+/**
+ * Detect Tauri command-argument serialization/contract errors (for example a
+ * missing camelCase key) so the UI can show a clean message instead of raw
+ * Tauri text. Real backend/duplicate errors do not match these patterns.
+ */
+export function isTauriContractError(error: unknown): boolean {
+  const message = getErrorMessage(error).toLowerCase();
+  return TAURI_CONTRACT_PATTERNS.some(pattern => message.includes(pattern));
+}
+
+/**
+ * User-facing text for onboarding profile creation. Tauri contract/serialization
+ * failures get a friendly Persian message; all other errors use getErrorMessage.
+ */
+export function getOnboardingErrorMessage(error: unknown): string {
+  if (isTauriContractError(error)) {
+    return 'مشکلی در ارسال اطلاعات پروفایل پیش آمد. لطفاً دوباره تلاش کنید.';
+  }
+  return getErrorMessage(error);
+}
+
 /**
  * Detect duplicate-username failures from both the friendly backend error and
  * SQLite's raw constraint text. A lost IPC response followed by a retry is a

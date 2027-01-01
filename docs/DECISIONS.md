@@ -79,6 +79,7 @@ is `locked` and this line is `N/A`.>
 > Keep this list in sync with the entries below. Newest first.
 
 | D-122 | Full-screen control + hidden scrollbars with a single scroll container | accepted | ui | onboarding | shell |
+| D-124 | Keep `business_name` required; align `onboarding_complete_setup` to Tauri camelCase args | accepted | tauri | frontend | onboarding | errors |
 | D-123 | Release v0.1.1 as replacement/latest; keep v0.1.0 as history | accepted | build | github | windows |
 | D-121 | Shared IPC error extraction + broad duplicate recovery | accepted | ui | api | onboarding |
 | D-120 | Info-only manual restore in onboarding landing; full Tauri dialog plugin + restart-aware restore deferred | accepted | ui, onboarding, ux |
@@ -5178,3 +5179,43 @@ The user explicitly requires overwriting `v0.1.0`, code signing/auto-updating be
 - CI/smoke: `build-windows.yml` run `53176092594` (success); `smoke-test-windows.yml` run `53177139468` (success)
 - Assets: `SHAHRASP_0.1.1_x64-setup.exe` SHA-256 `ea03809ddb3da4404a5da7bbe22ac1c73033224e54879e947b18cb5703cbd0c7`; `SHAHRASP_0.1.1_x64_en-US.msi` SHA-256 `1f85f712486641d52e72f6e0257a1f5aa66cc89bb9c064fe491d6c484cf6a6c7`
 - External: https://github.com/S1NAPANAHI/ShahraspACC/releases/tag/v0.1.1
+
+
+
+## D-124: Keep Business Name required; align `onboarding_complete_setup` to Tauri camelCase args
+
+- **Date:** 2027-01-01
+- **Session:** S-174
+- **Status:** accepted
+- **Supersedes:** —
+- **Deciders:** user
+- **Tags:** tauri | frontend | onboarding | errors
+
+**Context**
+Runtime profile creation failed with:
+`invalid args "businessName" for command onboarding_complete_setup: command onboarding_complete_setup missing required key businessName`.
+The Rust command takes `business_name: String` plus several snake_case args. The frontend hook sent `business_name`, `fiscal_year_start`, `coa_template`, and `security_answers`; Tauri exposes those params as camelCase command arguments. The form already collects, trims, and validates Business Name, and the data model requires it on users/workspaces, so the defect was the invoke key contract, not a missing UI field or an optional backend field.
+
+**Options considered**
+
+1. **Make backend `businessName` optional / supply a safe default** — rejected: the data model requires `business_name`; the form explicitly asks for it; defaulting would create misleading profiles and weaken the contract.
+2. **Align the frontend payload to Tauri camelCase while keeping the backend required** — chosen: fixes the reported error, preserves the data model and UX, and is a minimal frontend contract change.
+3. **Change the command to an args object/struct with explicit camelCase renames** — rejected as unnecessary: positional args already map to camelCase; a struct would be a larger backend/API change for the same result.
+
+**Decision**
+Update `createProfile` to send `businessName`, `fiscalYearStart`, `coaTemplate`, `securityAnswers`, plus `currency`, `username`, and `password`. Add a comment documenting the Tauri camelCase mapping. Keep Business Name required with trimming/validation. Add `isTauriContractError`/`getOnboardingErrorMessage` so Tauri missing-key/serialization text is logged raw but shown as a clean Persian message. Update the hook test and the screen fake backend to enforce camelCase and Tauri-style missing-key errors; add empty-Business-Name and clean-error UI tests.
+
+**Consequences**
+
+- Positive: the reported `missing required key businessName` error is fixed; all command args match the contract; duplicate/lost-response recovery remains; real backend/duplicate errors still use `getErrorMessage`; the form/UI is unchanged functionally.
+- Negative: the fake backend is now stricter; any future camelCase rename must update both the hook and tests. The original bug was masked by a permissive mock that accepted snake_case.
+- Follow-up: add a contract assertion for every future `onboarding_complete_setup` arg change; do not reintroduce snake_case keys.
+
+**Do not revisit unless**
+The backend intentionally makes `businessName` optional/defaulted, Tauri changes argument naming, or a new command needs a different serialization contract.
+
+**References**
+
+- Files touched: `src/onboarding/hooks/useCreateProfile.ts`, `src/onboarding/hooks/useCreateProfile.test.ts`, `src/onboarding/screens/CreateProfileScreen.tsx`, `src/onboarding/CreateProfileScreen.test.tsx`, `src/onboarding/utils/errors.ts`, `src/onboarding/utils/errors.test.ts`, `docs/DECISIONS.md`, `sessions/SESSION.md`, `sessions/RECON.md`
+- Related decisions: D-121
+- External: none; the Tauri error text and Rust signature are local evidence.
