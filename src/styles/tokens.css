@@ -281,6 +281,309 @@
   --auth-input-radius: 10px;
   --auth-focus-ring: 0 0 0 3px rgba(245, 158, 11, 0.15);
   --auth-avatar-tile: 48px;
+
+  --color-landing-obsidian: #080a0f;
+  --color-landing-glass-bg: rgba(20, 22, 29, 0.72);
+  --color-landing-glass-border: rgba(255, 255, 255, 0.09);
+  --color-landing-glass-highlight: rgba(255, 255, 255, 0.12);
+  --color-landing-glass-radius: 24px;
+  --color-landing-glass-blur: 24px;
+  --color-landing-glass-saturate: 160%;
+  --color-landing-glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --color-landing-amber-50: #fff7e6;
+  --color-landing-amber-100: #ffefd1;
+  --color-landing-amber-200: #ffd9a0;
+  --color-landing-amber-300: #ffc46b;
+  --color-landing-amber-400: #fbbf24;
+  --color-landing-amber-500: #f59e0b;
+  --color-landing-amber-600: #d97706;
+  --color-landing-amber-700: #b45309;
+  --color-landing-text-primary: #f5f5f7;
+  --color-landing-text-secondary: #9ca3af;
+  --color-landing-text-muted: #6b7280;
+  --color-landing-text-subtle: #d1d5db;
+  --color-landing-cta-gradient: linear-gradient(180deg, #ffb84d 0%, #f59e0b 100%);
+  --color-landing-cta-text: #1a1205;
+  --color-landing-cta-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
+  --color-landing-focus-ring: 0 0 0 3px rgba(245, 158, 11, 0.35);
+  --ease-landing: cubic-bezier(0.2, 0, 0, 1);
+  --duration-landing: 180ms;
+  --color-landing-ambient:
+    radial-gradient(ellipse 60% 45% at 82% 8%, rgba(245, 158, 11, 0.32) 0%, rgba(245, 158, 11, 0.12) 42%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 48% -12%, rgba(251, 191, 36, 0.22) 0%, rgba(245, 158, 11, 0.08) 45%, transparent 70%),
+    radial-gradient(ellipse 55% 45% at 12% 88%, rgba(99, 102, 241, 0.30) 0%, rgba(139, 92, 246, 0.12) 45%, transparent 72%),
+    radial-gradient(ellipse 45% 35% at 50% 112%, rgba(245, 158, 11, 0.14) 0%, transparent 70%);
+}
+
+.landing-screen {
+  background-color: var(--color-landing-obsidian);
+}
+
+.landing-ambient {
+  position: fixed;
+  inset: 0;
+  background-image: var(--color-landing-ambient);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.landing-card {
+  width: 100%;
+  max-width: min(520px, 92vw);
+  padding: 36px 32px;
+  border-radius: var(--color-landing-glass-radius);
+  background-color: var(--color-landing-glass-bg);
+  border: 1px solid var(--color-landing-glass-border);
+  box-shadow: var(--color-landing-glass-shadow), inset 0 1px 0 var(--color-landing-glass-highlight);
+  -webkit-backdrop-filter: blur(var(--color-landing-glass-blur)) saturate(var(--color-landing-glass-saturate));
+  backdrop-filter: blur(var(--color-landing-glass-blur)) saturate(var(--color-landing-glass-saturate));
+}
+
+.landing-brand-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background-image: linear-gradient(145deg, #fdbd75 0%, #f59e0b 55%, #d97706 100%);
+  color: #1a1205;
+  box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.landing-brand-word {
+  color: #f5a623;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.landing-version {
+  color: #6b7280;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.landing-h1 {
+  color: var(--color-landing-text-primary);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.landing-subtitle {
+  color: var(--color-landing-text-secondary);
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+
+.landing-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  border-radius: 16px;
+  background-color: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: center;
+}
+
+.landing-icon-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background-color: rgba(245, 158, 11, 0.10);
+  border: 1px solid rgba(245, 158, 11, 0.18);
+  color: #d1d5db;
+}
+
+.landing-empty-title {
+  color: #e4e4e7;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.landing-empty-caption {
+  margin-top: 4px;
+  color: var(--color-landing-text-secondary);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.landing-cta {
+  display: inline-flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 12px;
+  background-image: var(--color-landing-cta-gradient);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  color: var(--color-landing-cta-text);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--color-landing-cta-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition:
+    transform var(--duration-landing) var(--ease-landing),
+    filter var(--duration-landing) var(--ease-landing),
+    box-shadow var(--duration-landing) var(--ease-landing);
+}
+
+.landing-cta:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.landing-cta:active {
+  transform: scale(0.985);
+}
+
+.landing-cta:focus-visible {
+  outline: none;
+  box-shadow: var(--color-landing-focus-ring), var(--color-landing-cta-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.landing-ghost {
+  display: inline-flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: transparent;
+  color: var(--color-landing-text-subtle);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-landing) var(--ease-landing),
+    border-color var(--duration-landing) var(--ease-landing);
+}
+
+.landing-ghost:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.landing-ghost:focus-visible {
+  outline: none;
+  box-shadow: var(--color-landing-focus-ring);
+}
+
+.landing-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: #f4f5f7;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--duration-landing) var(--ease-landing);
+}
+
+.landing-row:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.landing-row:focus-visible {
+  outline: none;
+  box-shadow: var(--color-landing-focus-ring);
+}
+
+.landing-row__name {
+  display: block;
+  overflow: hidden;
+  color: #f4f5f7;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.7;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.landing-row__subtitle {
+  display: block;
+  overflow: hidden;
+  margin-top: 2px;
+  color: var(--color-landing-text-secondary);
+  font-size: 12px;
+  line-height: 1.7;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.landing-row__chevron {
+  color: #9ca3af;
+  transition:
+    color var(--duration-landing) var(--ease-landing),
+    transform var(--duration-landing) var(--ease-landing);
+}
+
+.landing-row:hover .landing-row__chevron {
+  color: #f5a623;
+  transform: translateX(-4px);
+}
+
+.landing-info {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--color-landing-text-secondary);
+  font-size: 12.5px;
+  line-height: 1.7;
+  text-align: start;
+}
+
+.landing-info p + p {
+  margin-top: 8px;
+}
+
+.landing-info code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #e4e4e7;
+  font-family: var(--font-family-mono);
+  font-size: 11.5px;
+}
+
+.landing-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--color-landing-text-muted);
+  font-size: 11px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .landing-card {
+    padding: 24px;
+  }
 }
 
 /* ─── Workspace scope (S-034 D-048, refined S-035 D-049): dark-only charcoal,

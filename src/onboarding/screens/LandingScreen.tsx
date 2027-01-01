@@ -1,14 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { ChevronLeft, HardDrive, Plus, Upload, UserPlus } from 'lucide-react';
 
-import { Plus, Store } from 'lucide-react';
-
-import AuthButton from '../components/AuthButton';
+import ProfileAvatar from '../components/ProfileAvatar';
 import { listProfiles } from '@/lib/ipc/onboarding';
 
 type Profile = {
   id: string;
   username: string;
   business_name: string;
+  currency?: string;
   is_dev_mode: boolean;
   coa_template?: string;
 };
@@ -18,60 +18,91 @@ type LandingScreenProps = {
   onProfileSelect: (profile: Profile) => void;
 };
 
-const TEMPLATE_LABELS = { minimal: 'حداقل', standard: 'استاندارد', full: 'کامل' };
+const TEMPLATE_LABELS: Record<string, string> = {
+  minimal: 'حداقل',
+  standard: 'استاندارد',
+  full: 'کامل',
+};
+
+const RESTORE_INFO_ID = 'landing-restore-info';
 
 function templateLabel(profile: Profile): string {
   if (profile.is_dev_mode) return 'توسعه‌دهنده';
-  return (
-    (TEMPLATE_LABELS as Record<string, string>)[profile.coa_template ?? 'standard'] ?? 'استاندارد'
-  );
+  return TEMPLATE_LABELS[profile.coa_template ?? 'standard'] ?? 'استاندارد';
 }
 
-const STORE_BUBBLE = {
-  background:
-    'radial-gradient(circle at 30% 25%, rgba(96,165,250,0.32) 0%, rgba(59,130,246,0.14) 45%, rgba(255,255,255,0.06) 100%)',
-  backdropFilter: 'blur(20px)',
-  WebkitBackdropFilter: 'blur(20px)',
-  border: '1px solid rgba(147,197,253,0.28)',
-  boxShadow:
-    '0 12px 32px rgba(0,0,0,0.45), 0 0 24px rgba(59,130,246,0.18), inset 0 1px 1px rgba(255,255,255,0.35), inset 0 -8px 16px rgba(0,0,0,0.25)',
-};
-
-const ADD_BUBBLE = {
-  background:
-    'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 65%, rgba(255,255,255,0.01) 100%)',
-  backdropFilter: 'blur(20px)',
-  WebkitBackdropFilter: 'blur(20px)',
-  border: '1.5px dashed rgba(255,255,255,0.24)',
-  boxShadow: '0 12px 32px rgba(0,0,0,0.35), inset 0 1px 1px rgba(255,255,255,0.18)',
-};
+function currencyLabel(currency?: string): string {
+  if (!currency) return '';
+  switch (currency) {
+    case 'RIAL':
+    case 'IRR':
+      return 'ریال';
+    case 'TOMAN':
+      return 'تومان';
+    default:
+      return currency;
+  }
+}
 
 export default function LandingScreen({ onCreateProfile, onProfileSelect }: LandingScreenProps) {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showRestoreInfo, setShowRestoreInfo] = useState(false);
+  const [showDevBubble] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem('show_dev_bubble') === 'true';
+  });
 
   useEffect(() => {
-    const showDevBubble = localStorage.getItem('show_dev_bubble') === 'true';
-    listProfiles(showDevBubble)
-      .then(loaded => setProfiles(loaded))
-      .catch(() => setProfiles([]))
-      .finally(() => setLoading(false));
-  }, []);
+    let cancelled = false;
 
-  const showDevBubble = localStorage.getItem('show_dev_bubble') === 'true';
-  const visibleProfiles = showDevBubble ? profiles : profiles.filter(p => !p.is_dev_mode);
+    listProfiles(showDevBubble)
+      .then(loaded => {
+        if (cancelled) return;
+        setProfiles(loaded);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setProfiles([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [showDevBubble]);
+
+  const visibleProfiles = showDevBubble
+    ? profiles
+    : profiles.filter(profile => !profile.is_dev_mode);
+
+  const handleCreate = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    onCreateProfile();
+  };
+
+  const toggleRestoreInfo = () => setShowRestoreInfo(value => !value);
 
   if (loading) {
     return (
       <div
         dir="rtl"
-        className="relative min-h-screen w-full overflow-hidden bg-[#07080B] flex items-center justify-center p-6 select-none"
-        style={{ fontFamily: '"Vazirmatn Variable", Vazirmatn, system-ui, sans-serif' }}
+        lang="fa"
+        className="landing-screen relative flex min-h-[100dvh] w-full items-center justify-center px-4 py-6"
+        aria-busy="true"
       >
-        <div className="absolute -top-40 right-[15%] h-[520px] w-[520px] rounded-full bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-transparent blur-[110px]" />
-        <div className="absolute -bottom-44 left-[12%] h-[560px] w-[560px] rounded-full bg-gradient-to-tr from-blue-500/18 via-indigo-500/12 to-transparent blur-[120px]" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[420px] w-[620px] rounded-full bg-white/[0.045] blur-[90px]" />
-        <div className="relative z-10 w-10 h-10 border-4 border-white/40 border-t-white rounded-full animate-spin" />
+        <div aria-hidden="true" className="landing-ambient fixed inset-0 z-0" />
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label="در حال بارگذاری پروفایلها"
+          className="relative z-10 flex flex-col items-center gap-3"
+        >
+          <div className="h-9 w-9 animate-spin rounded-full border-2 border-white/25 border-t-amber-400" />
+          <span className="text-sm text-[#9CA3AF]">در حال بارگذاری پروفایلها…</span>
+        </div>
       </div>
     );
   }
@@ -79,89 +110,140 @@ export default function LandingScreen({ onCreateProfile, onProfileSelect }: Land
   return (
     <div
       dir="rtl"
-      className="relative min-h-screen w-full overflow-hidden bg-[#07080B] flex items-center justify-center p-6 select-none"
-      style={{ fontFamily: '"Vazirmatn Variable", Vazirmatn, system-ui, sans-serif' }}
+      lang="fa"
+      className="landing-screen relative min-h-[100dvh] w-full overflow-y-auto"
     >
-      <div className="absolute -top-40 right-[15%] h-[520px] w-[520px] rounded-full bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-transparent blur-[110px]" />
-      <div className="absolute -bottom-44 left-[12%] h-[560px] w-[560px] rounded-full bg-gradient-to-tr from-blue-500/18 via-indigo-500/12 to-transparent blur-[120px]" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[420px] w-[620px] rounded-full bg-white/[0.045] blur-[90px]" />
-      <div className="relative z-10 w-full max-w-[760px] text-center">
-        <div className="text-xs font-semibold tracking-[0.25em] text-amber-400/90 mb-3">SHAHRASP</div>
-        <h2 className="text-2xl md:text-3xl font-bold text-white tracking-tight mb-2">
-          انتخاب پروفایل
-        </h2>
-        <p className="mt-2 text-sm text-white/55">
-          یکی از پروفایل‌های خود را انتخاب کنید یا پروفایل جدید بسازید.
-        </p>
-
-        {visibleProfiles.length > 0 ? (
-          <div className="mt-10 dir-ltr flex flex-row-reverse items-start justify-center gap-12 md:gap-16">
-            {visibleProfiles.map(profile => (
-              <div
-                key={profile.id}
-                className="flex flex-col items-center w-[128px] group cursor-pointer"
+      <div aria-hidden="true" className="landing-ambient fixed inset-0 z-0" />
+      <main className="relative z-10 flex min-h-[100dvh] items-center justify-center px-4 py-6 sm:px-6">
+        <section aria-labelledby="landing-heading" className="landing-card relative z-10 w-full">
+          <header className="flex items-center gap-3">
+            <span className="landing-brand-badge" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
-                <button
-                  type="button"
-                  onClick={() => onProfileSelect(profile)}
-                  aria-label={profile.business_name}
-                  className="relative w-[104px] h-[104px] rounded-full flex items-center justify-center transition-all duration-300 ease-out group-hover:scale-105 group-hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-amber-400/50 focus-visible:outline-none"
-                  style={STORE_BUBBLE}
-                >
-                  <div className="flex items-center justify-center w-full h-full">
-                    <Store
-                      className="w-9 h-9 text-blue-200"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </div>
-                </button>
-                <div className="mt-3.5 text-center">
-                  <div className="text-sm font-semibold text-white/95 leading-snug">
-                    {profile.business_name}
-                  </div>
-                  <div className="mt-1 text-[11px] text-white/45">
-                    {templateLabel(profile)} • فروشگاه
-                  </div>
-                </div>
-              </div>
-            ))}
-            <div className="flex flex-col items-center w-[128px] group">
-              <button
-                type="button"
-                onClick={onCreateProfile}
-                aria-label="ایجاد پروفایل جدید"
-                className="relative w-[104px] h-[104px] rounded-full flex items-center justify-center transition-all duration-300 ease-out group-hover:scale-105 group-hover:-translate-y-1 group-hover:border-amber-400/65 focus-visible:ring-2 focus-visible:ring-amber-400/50 focus-visible:outline-none"
-                style={ADD_BUBBLE}
-              >
-                <div className="flex items-center justify-center w-full h-full">
-                  <Plus
-                    className="w-9 h-9 text-white/75 group-hover:text-amber-300 transition-colors"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                </div>
-              </button>
-              <div className="mt-3.5 text-center">
-                <div className="text-sm font-semibold text-white/90 group-hover:text-amber-300 transition-colors">
-                  پروفایل جدید
-                </div>
-                <div className="mt-1 text-[11px] text-white/40">ایجاد پروفایل و تنظیمات جدید</div>
+                <path d="M4 20V10" />
+                <path d="M10 20V4" />
+                <path d="M16 20v-6" />
+                <path d="M22 20H2" />
+              </svg>
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="landing-brand-word">SHAHRASP</span>
+                <span dir="ltr" className="landing-version">
+                  v1.0.0
+                </span>
               </div>
             </div>
+          </header>
+
+          <h1 id="landing-heading" className="landing-h1 mt-4">
+            انتخاب پروفایل
+          </h1>
+          <p className="landing-subtitle mt-2">
+            برای شروع کار، یک پروفایل را انتخاب کنید یا پروفایل جدیدی بسازید.
+          </p>
+
+          <div className="landing-empty mt-5">
+            {visibleProfiles.length > 0 ? (
+              <div className="flex w-full flex-col gap-1">
+                {visibleProfiles.map(profile => (
+                  <button
+                    key={profile.id}
+                    type="button"
+                    onClick={() => onProfileSelect(profile)}
+                    aria-label={`${profile.business_name} (${profile.username})`}
+                    className="landing-row group"
+                  >
+                    <ProfileAvatar
+                      coaTemplate={profile.coa_template}
+                      isDevMode={profile.is_dev_mode}
+                      className="h-10 w-10 shrink-0"
+                      iconSize={18}
+                    />
+                    <span className="min-w-0 flex-1 text-start">
+                      <span className="landing-row__name">{profile.business_name}</span>
+                      <span className="landing-row__subtitle">
+                        {[templateLabel(profile), currencyLabel(profile.currency)]
+                          .filter(Boolean)
+                          .join(' • ')}
+                      </span>
+                    </span>
+                    <ChevronLeft
+                      className="landing-row__chevron h-4 w-4 shrink-0 transition-transform"
+                      aria-hidden="true"
+                    />
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center text-center">
+                <span className="landing-icon-tile" aria-hidden="true">
+                  <UserPlus className="h-5 w-5" strokeWidth={1.75} />
+                </span>
+                <p className="landing-empty-title mt-3">هنوز پروفایلی ثبت نشده است</p>
+                <p className="landing-empty-caption">
+                  اولین پروفایل خود را برای مدیریت حساب‌ها و اسناد مالی ایجاد کنید.
+                </p>
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="mt-8 flex flex-col items-center text-center">
-            <h3 className="text-2xl font-semibold text-white tracking-tight">
-              پروفایل خود را بسازید
-            </h3>
-            <p className="text-sm text-white/50 mt-2">هنوز پروفایلی ثبت نشده است...</p>
-            <AuthButton variant="primary" onClick={onCreateProfile} className="mt-6">
-              ایجاد پروفایل جدید
-            </AuthButton>
-          </div>
-        )}
-      </div>
+
+          <form className="mt-4" onSubmit={handleCreate}>
+            <button type="submit" className="landing-cta">
+              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>ایجاد پروفایل جدید</span>
+            </button>
+          </form>
+
+          <button
+            type="button"
+            onClick={toggleRestoreInfo}
+            aria-expanded={showRestoreInfo}
+            aria-controls={RESTORE_INFO_ID}
+            className="landing-ghost mt-2"
+          >
+            <Upload className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>بازیابی از فایل پشتیبان</span>
+          </button>
+
+          {showRestoreInfo && (
+            <div
+              id={RESTORE_INFO_ID}
+              role="region"
+              aria-label="راهنمای بازیابی دستی"
+              className="landing-info"
+            >
+              <p>برای بازیابی از فایل پشتیبان، ابتدا برنامه را ببندید.</p>
+              <p>
+                فایل پشتیبان را با <code dir="ltr">ledger.db</code> و در صورت وجود{' '}
+                <code dir="ltr">ledger.db-wal</code> و <code dir="ltr">ledger.db-shm</code> در پوشه
+                دادهٔ اپلیکیشن Tauri جایگزین کنید.
+              </p>
+              <p>سپس SHAHRASP را دوباره باز کنید.</p>
+              <p>
+                <strong>این عمل دادهٔ فعلی را جایگزین می‌کند.</strong>
+              </p>
+              <p>
+                پذیرش فایل درون‌برنامهای فعلاً deferred است؛ برای آن به یک پلاگین dialog جدید Tauri و
+                مدیریت restart نیاز است.
+              </p>
+            </div>
+          )}
+
+          <footer className="landing-footer mt-3">
+            <HardDrive className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>داده‌ها فقط روی این دستگاه ذخیره می‌شوند • نسخه 1.0.0</span>
+          </footer>
+        </section>
+      </main>
     </div>
   );
 }
