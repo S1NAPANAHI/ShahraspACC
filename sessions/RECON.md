@@ -104,4 +104,4 @@ None. The data model and form both require Business Name; keep it required.
 
 ## Final status
 
-Root cause confirmed; implementation/tests pending.
+Root cause confirmed and fixed in commit `6e54e77` (`S-174: fix onboarding_complete_setup camelCase contract`). Onboarding 41/41, build green, full suite 14 pre-existing failures/149 passed. No release/tag/push requested.

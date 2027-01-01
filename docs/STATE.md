@@ -2,11 +2,11 @@
 
 ## Current phase
 
-S-174 profile-creation IPC contract fix is complete and verified. S-173 Windows release `v0.1.1` is published and smoke-tested (commit `2f28436`; records commit `93a1c60`). S-172 is complete (`1c839ea` implementation, `bc2e974` records); S-171 is closed (`50df6be` implementation, `71cf6bf` audit, `586f83c` close). S-174 final commit pending.
+S-174 profile-creation IPC contract fix is complete and verified (`6e54e77`). S-173 Windows release `v0.1.1` is published and smoke-tested (commit `2f28436`; records commit `93a1c60`). S-172 is complete (`1c839ea` implementation, `bc2e974` records); S-171 is closed (`50df6be` implementation, `71cf6bf` audit, `586f83c` close).
 
 ## Active work
 
-S-174: align `onboarding_complete_setup` frontend args with Tauri camelCase (`businessName`, `fiscalYearStart`, `coaTemplate`, `securityAnswers`), keep Business Name required/trimmed/validated, add a clean Persian error for Tauri contract failures, and enforce the contract in the fake backend. Fix/tests/build are green; final commit pending.
+S-174: align `onboarding_complete_setup` frontend args with Tauri camelCase (`businessName`, `fiscalYearStart`, `coaTemplate`, `securityAnswers`), keep Business Name required/trimmed/validated, add a clean Persian error for Tauri contract failures, and enforce the contract in the fake backend. Fixed in `6e54e77`; onboarding 41/41 and build green.
 
 ## Blockers
 
@@ -44,7 +44,6 @@ S-174: align `onboarding_complete_setup` frontend args with Tauri camelCase (`bu
 
 ## Pending
 
-- S-174 final commit/push (commit not yet made; no release/tag requested).
 - Real Tauri/installed-app retest of profile creation and the full onboarding flow after the fix.
 - If the user wants a new installer build, bump/tag/release separately; do not silently rebuild v0.1.1.
 - Capture the real Tauri rejection if profile creation still fails.

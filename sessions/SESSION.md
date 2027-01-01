@@ -2,7 +2,7 @@
 
 ## Status
 
-Fixed and verified. The hook now sends camelCase `businessName`/`fiscalYearStart`/`coaTemplate`/`securityAnswers`, the fake backend enforces the Tauri contract, and the UI shows a clean Persian message for Tauri serialization failures while logging the raw error. Onboarding is 41/41 and the build passes. Final commit pending.
+Fixed and verified. The hook now sends camelCase `businessName`/`fiscalYearStart`/`coaTemplate`/`securityAnswers`, the fake backend enforces the Tauri contract, and the UI shows a clean Persian message for Tauri serialization failures while logging the raw error. Onboarding is 41/41 and the build passes. Commit `6e54e77`.
 
 ## Objective
 
@@ -63,4 +63,4 @@ Fixed and verified. The hook now sends camelCase `businessName`/`fiscalYearStart
 
 ## Final status
 
-Fixed and verified; final commit pending. The fix is frontend-only (camelCase payload + clean error mapping), with backend `business_name` kept required. No release/tag/push was requested; commit locally and report.
+Fixed and verified; committed as `6e54e77` (`S-174: fix onboarding_complete_setup camelCase contract`). The fix is frontend-only (camelCase payload + clean error mapping), with backend `business_name` kept required. No release/tag/push was requested; commit locally and report.
