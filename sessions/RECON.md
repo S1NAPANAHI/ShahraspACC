@@ -76,4 +76,4 @@ None. The user explicitly asked for another release version; `v0.1.2` is the nex
 
 ## Final status
 
-S-174 fix is committed/pushed (`0fc235e`). Version bump/CI release/smoke/records pending.
+S-174 fix committed/pushed (`0fc235e`). S-175 version/commit `1d47f56`, tag `v0.1.2`, CI build `53180258240` success, smoke run `53181484379` success in 15s, release published at https://github.com/S1NAPANAHI/ShahraspACC/releases/tag/v0.1.2. Final records commit/push completes the S-175 record.

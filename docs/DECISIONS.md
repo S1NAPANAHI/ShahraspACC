@@ -5258,7 +5258,7 @@ The user requires overwriting `v0.1.1`, code signing/auto-updating becomes in sc
 - Files touched: `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `docs/DECISIONS.md`, `docs/ROADMAP.md`, `docs/STATE.md`, `sessions/SESSION.md`, `sessions/RECON.md`
 - Related decisions: D-118, D-124
 - Release: https://github.com/S1NAPANAHI/ShahraspACC/releases/tag/v0.1.2
-- Build/tag: commit `TBD` (S-175 bump), tag `v0.1.2`
-- CI/smoke: `build-windows.yml` run `TBD` (success); `smoke-test-windows.yml` run `TBD` (success)
-- Assets: `SHAHRASP_0.1.2_x64-setup.exe` SHA-256 `TBD`; `SHAHRASP_0.1.2_x64_en-US.msi` SHA-256 `TBD`
+- Build/tag: commit `1d47f56`, tag `v0.1.2`
+- CI/smoke: `build-windows.yml` run `53180258240` (success); `smoke-test-windows.yml` run `53181484379` (success in 15s)
+- Assets: `SHAHRASP_0.1.2_x64-setup.exe` 7,242,910 bytes, SHA-256 `ee337e0751b202686f4d7e31d223470f74bf1c0e26d558fd2d30153e77b73b86`; `SHAHRASP_0.1.2_x64_en-US.msi` 8,925,184 bytes, SHA-256 `d3e00748c50a75fcf5d773ec07fdbec165c1c06d831b7a4a42c8b1e036845daa`
 - External: https://github.com/S1NAPANAHI/ShahraspACC/releases/tag/v0.1.2

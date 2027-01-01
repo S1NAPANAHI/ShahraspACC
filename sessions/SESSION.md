@@ -2,7 +2,7 @@
 
 ## Status
 
-In progress. S-174 is committed and pushed (`0fc235e` on `origin/main`). This session bumps the app to `0.1.2`, builds/publishes the replacement Windows release, runs the installer smoke test, and updates release records.
+Released. S-174 is committed and pushed (`0fc235e`). S-175 bumped the app to `0.1.2`, committed as `1d47f56`, tagged `v0.1.2`, and published the GitHub Release. Windows CI build `53180258240` and smoke test `53181484379` both succeeded. Release: https://github.com/S1NAPANAHI/ShahraspACC/releases/tag/v0.1.2
 
 ## Objective
 
@@ -40,11 +40,11 @@ In progress. S-174 is committed and pushed (`0fc235e` on `origin/main`). This se
 | # | Criterion | Result | Evidence |
 |---|-----------|--------|----------|
 | 1 | S-174 commits pushed; `origin/main` at S-174 records commit | ✅ | `93a1c60..0fc235e` pushed |
-| 2 | Version `0.1.2` in all three version files; committed | ⏭ pending | version edits + commit |
-| 3 | `v0.1.2` tag pushed; Windows CI builds NSIS + MSI and publishes a non-draft release | ⏭ pending | tag/CI run + `gh release view` |
-| 4 | Published `SHAHRASP_0.1.2_x64-setup.exe` (and MSI) URLs return 200; SHA-256 recorded | ⏭ pending | API/download + hash |
-| 5 | Smoke test installs/launches/verifies/uninstalls `v0.1.2` | ⏭ pending | `smoke-test-windows.yml` success |
-| 6 | Release notes/records/SESSION/STATE/HANDOFF updated with commit/tag/assets/smoke; final records commit/push; clean tree | ⏭ pending | final commit + push |
+| 2 | Version `0.1.2` in all three version files; committed | ✅ | Commit `1d47f56` (`S-175: bump to v0.1.2 and prepare release`) |
+| 3 | `v0.1.2` tag pushed; Windows CI builds NSIS + MSI and publishes a non-draft release | ✅ | `build-windows.yml` run `53180258240` success; `gh release view v0.1.2` non-draft, published 2027-01-01T18:33:55Z |
+| 4 | Published `SHAHRASP_0.1.2_x64-setup.exe` (and MSI) URLs return 200; SHA-256 recorded | ✅ | Downloaded exe SHA-256 `ee337e0751b202686f4d7e31d223470f74bf1c0e26d558fd2d30153e77b73b86` matches API; MSI SHA-256 `d3e00748c50a75fcf5d773ec07fdbec165c1c06d831b7a4a42c8b1e036845daa`; sizes 7,242,910 / 8,925,184 bytes |
+| 5 | Smoke test installs/launches/verifies/uninstalls `v0.1.2` | ✅ | `smoke-test-windows.yml` run `53181484379` success in 15s |
+| 6 | Release notes/records/SESSION/STATE/HANDOFF updated with commit/tag/assets/smoke; final records commit/push; clean tree | ✅ | This record + final records commit; `git status` clean after push |
 
 ## Notes
 
@@ -55,4 +55,4 @@ In progress. S-174 is committed and pushed (`0fc235e` on `origin/main`). This se
 
 ## Final status
 
-Pending CI/smoke verification and final records commit.
+Released. `v0.1.2` is published as latest and smoke-tested. S-175 version/commit/tag/CI/smoke/records are complete; the final records commit and push complete the release record. Manual GUI onboarding/full-screen/scrollbar visual verification is still recommended beyond the install/launch/uninstall smoke test; the installer is unsigned and `verify:full` remains red from pre-existing debt.
