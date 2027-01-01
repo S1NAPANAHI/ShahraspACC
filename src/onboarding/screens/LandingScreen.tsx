@@ -232,8 +232,8 @@ export default function LandingScreen({ onCreateProfile, onProfileSelect }: Land
                 <strong>این عمل دادهٔ فعلی را جایگزین می‌کند.</strong>
               </p>
               <p>
-                پذیرش فایل درون‌برنامهای فعلاً deferred است؛ برای آن به یک پلاگین dialog جدید Tauri و
-                مدیریت restart نیاز است.
+                پذیرش فایل درون‌برنامهای فعلاً در دسترس نیست؛ برای آن به یک پلاگین dialog جدید Tauri
+                و مدیریت restart نیاز است.
               </p>
             </div>
           )}

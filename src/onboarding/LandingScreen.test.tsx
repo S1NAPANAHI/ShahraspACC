@@ -138,7 +138,7 @@ describe('LandingScreen', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(document.getElementById('landing-restore-info')).toBeInTheDocument();
     expect(screen.getByText(/این عمل دادهٔ فعلی را جایگزین می‌کند/)).toBeInTheDocument();
-    expect(screen.getByText(/deferred/i)).toBeInTheDocument();
+    expect(screen.getByText(/در دسترس نیست/)).toBeInTheDocument();
 
     fireEvent.click(toggle);
 

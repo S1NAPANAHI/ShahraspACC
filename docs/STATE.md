@@ -1,13 +1,35 @@
 # docs/STATE.md
 
-- **Current phase:** S-170 distribution and smoke test complete; v0.1.0 published and downloadable anonymously. Clean-VM full acceptance pending.
-- **Active work:** S-170 branded NSIS installer (A1) — assets/config/workflow/README complete; CI build green; release `v0.1.0` non-draft with `.exe` and `.msi` assets; repository public; Windows release smoke test passed; full clean-VM acceptance still open.
-- **Blockers:** No local Windows Rust target/mingw/makensis, so clean-VM full acceptance is unrun; the GitHub Actions smoke test covers silent install, launch, and uninstall only. `npm run verify:full` is blocked by pre-existing god-module/ESLint debt; `cargo test` has 6 unrelated document failures.
-- **Session:** S-170 in progress. Baseline `9cde059`; setup commits `195ff0c`, `97749ea`; branding commit `b8ff2bc`; implementation commit `1b031e4`; smoke workflow `1b1f5f1`; PID fix `77cf279`; docs commit `4b3e400`; release `v0.1.0` published `2027-01-01T14:20:15Z` (CI build run `53149866651`, 9m42s); repo made public (D-118); smoke run `53153189544` passed in 13s.
-- **Last known green:** `npx tsc --noEmit`, `pnpm run build`, `cargo fmt --check`, `cargo clippy -- -D warnings`, layer/module/doc/research/session checks, Prettier check on config/workflow, GitHub Actions `v0.1.0` build/release, anonymous public release download (200, matching exe sha256), and Windows smoke run `53153189544` (install/launch/uninstall, 13s).
-- **Test notes:** `cargo test` 478 passed / 6 failed (document numbering tests expecting a sequence for `2027-01-01`); failures unrelated to installer changes. `verify:full` stops at `check:god-modules` with 24 pre-existing violations. Vitest 119 passed / 15 pre-existing failures (not run by `verify:full`).
-- **Working tree note:** `.compliance/history.jsonl` is a generated artifact (modified, not committed).
-- **S-170 files:** added `src-tauri/installer/windows/nsis/{header.bmp,sidebar.bmp}` and `.github/workflows/smoke-test-windows.yml`; modified `src-tauri/tauri.conf.json`, `.github/workflows/build-windows.yml`, `README.md`, `sessions/SESSION.md`, `sessions/RECON.md`, `docs/DECISIONS.md` (D-117, D-118); deleted `.github/workflows/release.yml`.
-- **Pending:** S-170 clean-VM full acceptance (branded pages, first-run onboarding, profile creation, upgrade, uninstall) — separate Windows VM session; S-157 remaining page restructures (ArApAgingPage, DocumentsPage, FiscalPeriodsPage) — separate follow-up sessions.
-- **New decisions:** D-117 (S-170, A1 NSIS branding; standard pages, English-only, currentUser, no license page/code signing/custom template); D-118 (S-170, public repository visibility for anonymous direct downloads; source public, installer still unsigned).
-- **Palette:** page #1B1B1B, card #222222 border #333333, toolbar #282828 border-b #363636, KPI #2B2B2B border #3C3C3C, input #1A1A1A border #3A3A3A, text #F2F2F2, muted #9A9A9A, amber #E0A030.
+## Current phase
+S-171 audit/docs complete. Implementation commit `50df6be6865b181b1fe5621b9e2cc934abaf4fa2`; audit commit pending.
+
+## Active work
+Complete. LandingScreen redesigned (UI-only). Info-only manual restore.
+
+## Blockers
+- Pre-existing `verify:full` debt: god-module/ESLint; 6 unrelated cargo test failures.
+- No local Windows clean-VM for S-170.
+
+## Last known green
+Targeted checks green (tsc, build, 8 landing tests, layers/modules/research). Full verify not green (pre-existing debt).
+
+## Test notes
+- 8 new landing tests pass.
+- Cargo: 478 passed / 6 pre-existing failures.
+
+## S-171 files
+- `src/onboarding/screens/LandingScreen.tsx`
+- `src/onboarding/LandingScreen.test.tsx`
+- `src/styles/tokens.css`
+- docs/session artifacts
+
+## Pending
+- Restore picker/dependency (Tauri dialog plugin + restart).
+- S-170 clean-VM.
+- S-157 pages.
+
+## New decisions
+- D-119.
+
+## Palette
+Landing obsidian/glass/amber/text tokens added in `src/styles/tokens.css`.

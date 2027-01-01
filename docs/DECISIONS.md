@@ -5012,3 +5012,10 @@ Change `S1NAPANAHI/ShahraspACC` visibility to public. Keep `v0.1.0` as the publi
 - Related decisions: D-117
 
 
+
+## D-119 — Info-only manual restore in onboarding landing
+- Status: accepted
+- Session: S-171
+- Tags: ui, onboarding, ux
+- Decision: LandingScreen restore is info-only: ghost button toggles manual `ledger.db` replacement instructions. No in-app file picker, no new dependency, no backend change this session. Follow-up requires a Tauri dialog plugin plus restart-aware restore.
+- Files touched: `src/onboarding/screens/LandingScreen.tsx`, `src/onboarding/LandingScreen.test.tsx`, `src/styles/tokens.css`, docs.
