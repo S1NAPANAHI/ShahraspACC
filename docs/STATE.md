@@ -1,7 +1,7 @@
 # docs/STATE.md
 
 ## Current phase
-S-171 audit/docs complete. Implementation commit `50df6be6865b181b1fe5621b9e2cc934abaf4fa2`; audit commit pending.
+S-171 complete. Implementation commit `50df6be`; audit commit `71cf6bf`.
 
 ## Active work
 Complete. LandingScreen redesigned (UI-only). Info-only manual restore.
@@ -29,7 +29,7 @@ Targeted checks green (tsc, build, 8 landing tests, layers/modules/research). Fu
 - S-157 pages.
 
 ## New decisions
-- D-119.
+- D-119 (superseded by D-120).
 
 ## Palette
 Landing obsidian/glass/amber/text tokens added in `src/styles/tokens.css`.

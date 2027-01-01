@@ -71,3 +71,11 @@ Note: `websearch` returned HTTP 403; `webfetch` was used to retrieve the Apple H
 - [x] Web research performed for applicable triggers (R3)
 - [x] Gap Analysis block present with required columns
 - [x] No `<...>` or `{{...}}` placeholders remaining
+
+
+## Final status
+
+- Audit commit: `71cf6bf` (`S-171: audit and verify onboarding landing`).
+- Info-only manual restore implemented and documented; D-119 superseded by D-120.
+- 800x600: deferred for pixel capture only (layout reasoned; root scrolls, card max 520px/92vw).
+- `check-session.mjs` and `check-research.mjs` both OK. `verify:full` not green (pre-existing debt).

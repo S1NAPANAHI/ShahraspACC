@@ -78,7 +78,7 @@ is `locked` and this line is `N/A`.>
 
 > Keep this list in sync with the entries below. Newest first.
 
-| ID | Title | Status | Tags |
+| D-120 | Info-only manual restore in onboarding landing; full Tauri dialog plugin + restart-aware restore deferred | accepted | ui, onboarding, ux |
 | D-118 | Publish the app repository and Windows releases publicly | accepted | build, github, distribution |
 | D-117 | Brand the NSIS Windows installer with standard Tauri pages (A1) | accepted | build, windows, installers |
 | D-110 | Password/login security policy — min length 8, lockout 5/15, Argon2-hashed single-use reset token, no pepper/MFA this phase | accepted | security, auth, data, api |
@@ -5014,8 +5014,46 @@ Change `S1NAPANAHI/ShahraspACC` visibility to public. Keep `v0.1.0` as the publi
 
 
 ## D-119 — Info-only manual restore in onboarding landing
-- Status: accepted
+- Status: superseded by D-120
 - Session: S-171
 - Tags: ui, onboarding, ux
 - Decision: LandingScreen restore is info-only: ghost button toggles manual `ledger.db` replacement instructions. No in-app file picker, no new dependency, no backend change this session. Follow-up requires a Tauri dialog plugin plus restart-aware restore.
 - Files touched: `src/onboarding/screens/LandingScreen.tsx`, `src/onboarding/LandingScreen.test.tsx`, `src/styles/tokens.css`, docs.
+
+---
+
+## D-120: Info-only manual restore; Tauri dialog plugin + restart-aware restore deferred
+
+- **Date:** 2027-01-01
+- **Session:** S-171
+- **Status:** accepted
+- **Supersedes:** D-119
+- **Deciders:** user
+- **Tags:** ui | onboarding | ux
+
+**Context**
+S-171 redesigned the first-run onboarding landing. The old restore affordance needed a real path for manual `ledger.db` replacement without a backend change. D-119 accepted the info-only approach: a ghost button explains manual file replacement, with no in-app picker. That is adequate for the current release, but a future restore requires file access and reload-aware handling because replacing the active database cannot be done without restarting the app.
+
+**Options considered**
+
+1. **Info-only manual guidance** — ghost button explains replacing `ledger.db`; no picker, no backend, no dependency. Chosen: smallest change, zero risk to the running app, matches the current UI-only scope.
+2. **Defer the button entirely** — remove the restore affordance. Rejected: it leaves first-run users with no recovery path and adds dead UI.
+3. **Add Tauri dialog plugin + restart-aware restore** — native file picker, copy the backup into `ledger.db`, then restart the app. Better UX but requires a new dependency, capability/permission work, backend or plugin plumbing, and a reload/restart strategy; explicitly out of scope for S-171.
+
+**Decision**
+Keep the info-only manual guidance: the ghost button opens instructions for manually replacing `ledger.db`. No in-app file picker, no fake restore, no backend change this session. A future implementation may add a Tauri dialog plugin plus restart-aware restore as a separate decision.
+
+**Consequences**
+
+- Positive: no new dependency, no backend/migration changes, no risk of a half-working restore; first-run users still get recovery guidance.
+- Negative: no one-click restore; users must manually locate/replace `ledger.db` and restart; the button remains a placeholder for the deferred full implementation.
+- Follow-up: defer a Tauri dialog plugin + restart-aware restore to a future session (requires new dependency review and restart/reload design); keep the current guidance accurate.
+
+**Do not revisit unless**
+A release user explicitly needs one-click restore, or the deferred Tauri dialog plugin + restart-aware restore becomes a planned feature with scope approval.
+
+**References**
+
+- Files touched: `src/onboarding/screens/LandingScreen.tsx`, `src/onboarding/LandingScreen.test.tsx`, `src/styles/tokens.css`, `docs/DECISIONS.md`, `sessions/SESSION.md`
+- Related decisions: D-117, D-118
+- External: https://v2.tauri.app/plugin/dialog/ (Tauri dialog plugin: file selector, capabilities, permissions)

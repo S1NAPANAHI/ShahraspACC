@@ -4,6 +4,7 @@
 Redesign LandingScreen into dark frosted-glass card; UI-only; info-only manual restore.
 
 ## What was actually done (diff summary)
+- S-171 audit commit: `71cf6bf` (audit and verify onboarding landing).
 - Copy fix in `src/onboarding/screens/LandingScreen.tsx`: replaced English "deferred" with Persian "در دسترس نیست".
 - Updated assertion in `src/onboarding/LandingScreen.test.tsx`: `/deferred/i` → `/در دسترس نیست/`.
 - Prettier applied to the two touched TS/TSX files only.
@@ -21,10 +22,10 @@ Redesign LandingScreen into dark frosted-glass card; UI-only; info-only manual r
 ## What was not done / deferred
 - In-app file picker / dependency (follow-up: Tauri dialog plugin + restart-aware restore).
 - No browser/pixel capture (800x600 reasoned, not observed).
-- Pre-existing verify debt (god-modules, ESLint, 6 cargo test failures) untouched.
+- Pre-existing verify debt (god-modules, ESLint, 6 cargo test failures) untouched; `npm run verify:full` not green.
 
 ## New decisions
-- D-119.
+- D-119 (superseded by D-120); D-120 appended.
 
 ## New lessons
 None.
