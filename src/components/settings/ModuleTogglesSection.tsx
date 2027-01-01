@@ -1,5 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useProfileStore } from '@/stores/profileStore';
+import { getProfile } from '@/lib/ipc/onboarding';
 import { setProfileModules } from '@/lib/ipc/profile';
 import commonConstants from '@/components/shell/commonConstants';
 import type { OnboardingProfile } from '@/lib/ipc/onboarding';
@@ -23,6 +24,8 @@ const MODULES: { key: string; label: string }[] = [
   { key: 'products', label: 'محصولات و خدمات' },
 ];
 
+const MODULE_SAVE_ERROR = 'خطا در فعال‌سازی ماژول‌ها. لطفاً دوباره تلاش کنید.';
+
 interface Props {
   profile: OnboardingProfile;
 }
@@ -32,22 +35,80 @@ export default function ModuleTogglesSection({ profile }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const toggle = useCallback((key: string) => {
-    setEnabled(prev => (prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]));
+  const enabledRef = useRef<string[]>(profile.modules ?? []);
+  const savedRef = useRef<string[]>(profile.modules ?? []);
+  const queueRef = useRef<string[] | null>(null);
+  const savingRef = useRef(false);
+
+  // Resync when the parent switches profiles or persists a newer profile.
+  useEffect(() => {
+    savedRef.current = profile.modules ?? [];
+    if (savingRef.current) return;
+    enabledRef.current = profile.modules ?? [];
+    setEnabled(profile.modules ?? []);
+    setError('');
+  }, [profile.id, profile.modules]);
+
+  const applyEnabled = useCallback((next: string[]) => {
+    enabledRef.current = next;
+    setEnabled(next);
   }, []);
 
-  const handleSave = useCallback(async () => {
-    setSaving(true);
-    setError('');
-    try {
-      await setProfileModules(profile.id, enabled);
-      useProfileStore.getState().setProfile({ ...profile, modules: enabled });
-    } catch (e) {
-      setError(String(e));
-    } finally {
-      setSaving(false);
-    }
-  }, [profile, enabled]);
+  const persist = useCallback(
+    async (next: string[]) => {
+      savingRef.current = true;
+      setSaving(true);
+      setError('');
+      try {
+        await setProfileModules(profile.id, next);
+        let applied = next;
+        try {
+          const refreshed = await getProfile(profile.id);
+          if (refreshed) {
+            applied = refreshed.modules ?? next;
+            useProfileStore.getState().setProfile(refreshed);
+          } else {
+            useProfileStore.getState().setProfile({ ...profile, modules: next });
+          }
+        } catch {
+          // The module write succeeded; a failed refresh must not roll it back.
+          useProfileStore.getState().setProfile({ ...profile, modules: next });
+        }
+        savedRef.current = applied;
+        applyEnabled(applied);
+      } catch (e) {
+        // Raw IPC errors are logged for diagnosis; the UI shows a clean Persian message.
+        console.error('set_profile_modules failed:', e);
+        applyEnabled(savedRef.current);
+        setError(MODULE_SAVE_ERROR);
+      } finally {
+        savingRef.current = false;
+        setSaving(false);
+        const queued = queueRef.current;
+        queueRef.current = null;
+        if (queued) void persist(queued);
+      }
+    },
+    [profile.id, profile, applyEnabled]
+  );
+
+  const toggle = useCallback(
+    (key: string) => {
+      const current = enabledRef.current;
+      const next = current.includes(key)
+        ? current.filter(k => k !== key)
+        : [...current, key];
+      applyEnabled(next);
+      if (savingRef.current) {
+        // Coalesce rapid toggles into the latest full list; the in-flight request
+        // still owns the network until it settles.
+        queueRef.current = next;
+        return;
+      }
+      void persist(next);
+    },
+    [applyEnabled, persist]
+  );
 
   const itemStyle = {
     display: 'flex',
@@ -63,6 +124,7 @@ export default function ModuleTogglesSection({ profile }: Props) {
 
   const toggleSwitch = (on: boolean) => (
     <span
+      aria-hidden="true"
       style={{
         width: '40px',
         height: '22px',
@@ -101,29 +163,27 @@ export default function ModuleTogglesSection({ profile }: Props) {
         {MODULES.map(m => (
           <label key={m.key} style={itemStyle}>
             <span style={{ color: commonConstants.TEXT, fontSize: '14px', fontWeight: 500 }}>{m.label}</span>
-            <span onClick={() => toggle(m.key)}>{toggleSwitch(enabled.includes(m.key))}</span>
+            {toggleSwitch(enabled.includes(m.key))}
             <input
               type="checkbox"
+              role="switch"
+              aria-label={m.label}
               checked={enabled.includes(m.key)}
               onChange={() => toggle(m.key)}
-              style={{ display: 'none' }}
+              className="sr-only"
             />
           </label>
         ))}
       </div>
-      {error && <p style={{ color: commonConstants.RED_TEXT, fontSize: '13px' }}>خطا: {error}</p>}
-      <button
-        type="button"
-        onClick={handleSave}
-        disabled={saving}
-        style={{
-          ...commonConstants.amberBtnStyle,
-          alignSelf: 'flex-start',
-          opacity: saving ? 0.6 : 1,
-        }}
-      >
-        {saving ? 'در حال ذخیره…' : 'ذخیره تغییرات'}
-      </button>
+      {error ? (
+        <p role="alert" style={{ color: commonConstants.RED_TEXT, fontSize: '13px' }}>
+          {error}
+        </p>
+      ) : (
+        <p style={{ color: commonConstants.MUTED, fontSize: '12px' }}>
+          {saving ? 'در حال ذخیره…' : 'تغییرات به‌صورت خودکار ذخیره می‌شوند'}
+        </p>
+      )}
     </div>
   );
 }

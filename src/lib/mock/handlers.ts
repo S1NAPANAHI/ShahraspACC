@@ -303,8 +303,16 @@ export async function handleMockCommand(
     case 'upsert_setting':
     case 'get_section_settings':
       return handleMockSettingsCommand(cmd, args);
-    case 'set_profile_modules':
+    case 'set_profile_modules': {
+      // Mirror the real command contract: the struct must be under `input`.
+      const input = (args as Record<string, unknown> | undefined)?.input as
+        | { profile_id?: unknown; modules?: unknown }
+        | undefined;
+      if (!input || typeof input.profile_id !== 'string' || !Array.isArray(input.modules)) {
+        throw new Error('Mock: set_profile_modules requires input { profile_id, modules }');
+      }
       return undefined;
+    }
     default:
       throw new Error(
         `Mock: unhandled IPC command "${cmd}" — add a handler in src/lib/mock/handlers.ts`

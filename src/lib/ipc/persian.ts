@@ -1,5 +1,5 @@
-import { invoke } from './invoke';
+import { invokeStruct } from './invokeStruct';
 
 export async function normalizePersian(text: string): Promise<string> {
-  return invoke<string>('normalize_persian', { text });
+  return invokeStruct<string>('normalize_persian', { text });
 }

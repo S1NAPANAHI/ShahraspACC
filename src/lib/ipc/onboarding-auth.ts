@@ -28,7 +28,11 @@ export function changePassword(
   current_password: string,
   new_password: string
 ): Promise<{ success: boolean }> {
-  return invoke('onboarding_change_password', { user_id, current_password, new_password });
+  // `onboarding_change_password` takes a single struct parameter (`params`),
+  // so the fields must be nested under that key.
+  return invoke('onboarding_change_password', {
+    params: { user_id, current_password, new_password },
+  });
 }
 
 export function resetPassword(

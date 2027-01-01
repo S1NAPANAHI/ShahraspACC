@@ -1,4 +1,4 @@
-import { invoke } from './invoke';
+import { invokeStruct } from './invokeStruct';
 
 /**
  * Document numbering Tauri command wrappers.
@@ -42,24 +42,27 @@ export interface DocumentNumberingSequence {
 export async function upsertDocumentNumberingSequence(
   input: UpsertDocumentNumberingSequenceInput
 ): Promise<DocumentNumberingSequence> {
-  return invoke<DocumentNumberingSequence>(
+  return invokeStruct<DocumentNumberingSequence>(
     'upsert_document_numbering_sequence',
-    input as unknown as Record<string, unknown>
+    input
   );
 }
 
 export async function getDocumentNumberingSequences(
   documentType?: string
 ): Promise<DocumentNumberingSequence[]> {
-  const args: Record<string, unknown> = {};
-  if (documentType !== undefined) args.document_type = documentType;
-  return invoke<DocumentNumberingSequence[]>('get_document_numbering_sequences', args);
+  const input: Record<string, unknown> = {};
+  if (documentType !== undefined) input.document_type = documentType;
+  return invokeStruct<DocumentNumberingSequence[]>(
+    'get_document_numbering_sequences',
+    input
+  );
 }
 export async function previewDocumentNumber(
   documentType: string,
   documentDate: string
 ): Promise<string> {
-  return invoke<string>('preview_document_number', {
+  return invokeStruct<string>('preview_document_number', {
     document_type: documentType,
     document_date: documentDate,
   });

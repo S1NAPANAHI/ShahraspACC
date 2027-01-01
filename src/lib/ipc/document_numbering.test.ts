@@ -13,7 +13,7 @@ import {
 describe('document numbering IPC', () => {
   beforeEach(() => invokeMock.mockReset());
 
-  it('upserts with the input as the direct command argument', async () => {
+  it('wraps the upsert input under the input key', async () => {
     invokeMock.mockResolvedValue({ id: 's1' });
     const input = {
       document_type: 'document',
@@ -22,7 +22,7 @@ describe('document numbering IPC', () => {
       reset_policy: 'never',
     };
     const result = await upsertDocumentNumberingSequence(input);
-    expect(invokeMock).toHaveBeenCalledWith('upsert_document_numbering_sequence', input);
+    expect(invokeMock).toHaveBeenCalledWith('upsert_document_numbering_sequence', { input });
     expect(result).toEqual({ id: 's1' });
   });
 
@@ -30,20 +30,21 @@ describe('document numbering IPC', () => {
     invokeMock.mockResolvedValue([]);
     await getDocumentNumberingSequences('document');
     expect(invokeMock).toHaveBeenCalledWith('get_document_numbering_sequences', {
-      document_type: 'document',
+      input: { document_type: 'document' },
     });
 
     invokeMock.mockClear();
     await getDocumentNumberingSequences();
-    expect(invokeMock).toHaveBeenCalledWith('get_document_numbering_sequences', {});
+    expect(invokeMock).toHaveBeenCalledWith('get_document_numbering_sequences', {
+      input: {},
+    });
   });
 
-  it('previews with document_type and document_date', async () => {
+  it('previews with document_type and document_date under input', async () => {
     invokeMock.mockResolvedValue('DOC-0001');
     const result = await previewDocumentNumber('document', '2026-12-26');
     expect(invokeMock).toHaveBeenCalledWith('preview_document_number', {
-      document_type: 'document',
-      document_date: '2026-12-26',
+      input: { document_type: 'document', document_date: '2026-12-26' },
     });
     expect(result).toBe('DOC-0001');
   });
