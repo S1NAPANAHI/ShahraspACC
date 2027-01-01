@@ -1,0 +1,98 @@
+name: Smoke Test Windows Installer
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release tag to smoke test
+        required: true
+        default: v0.1.0
+
+jobs:
+  smoke:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      SHAHRASP_INSTALL_DIR: C:\shahrasp-smoke
+    steps:
+      - name: Download release installer
+        shell: pwsh
+        env:
+          RELEASE: ${{ inputs.release }}
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN" }
+          $release = Invoke-RestMethod -Headers $headers -Uri "https://api.github.com/repos/$env:REPOSITORY/releases/tags/$env:RELEASE"
+          $asset = $release.assets | Where-Object { $_.name -like '*setup.exe' } | Select-Object -First 1
+          if (-not $asset) { throw "No NSIS setup.exe asset found for $env:RELEASE" }
+          $installer = Join-Path $env:RUNNER_TEMP 'shahrasp-setup.exe'
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $installer
+          if ((Get-Item $installer).Length -lt 1MB) { throw 'Downloaded installer is too small' }
+          Write-Host "Downloaded $($asset.name) ($((Get-Item $installer).Length) bytes)"
+
+      - name: Install silently
+        id: install
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installer = Join-Path $env:RUNNER_TEMP 'shahrasp-setup.exe'
+          Remove-Item -Path $env:SHAHRASP_INSTALL_DIR -Recurse -Force -ErrorAction SilentlyContinue
+          $proc = Start-Process -FilePath $installer -ArgumentList '/S', "/D=$env:SHAHRASP_INSTALL_DIR" -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Installer exited with code $($proc.ExitCode)" }
+          Write-Host "Installed to $env:SHAHRASP_INSTALL_DIR"
+
+      - name: Verify install
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $app = Join-Path $env:SHAHRASP_INSTALL_DIR 'SHAHRASP.exe'
+          $uninstaller = Join-Path $env:SHAHRASP_INSTALL_DIR 'uninstall.exe'
+          if (-not (Test-Path $app)) { throw "Missing application: $app" }
+          if (-not (Test-Path $uninstaller)) { throw "Missing uninstaller: $uninstaller" }
+          Write-Host "Application: $app"
+          Write-Host "Uninstaller: $uninstaller"
+
+      - name: Launch app
+        id: launch
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $app = Join-Path $env:SHAHRASP_INSTALL_DIR 'SHAHRASP.exe'
+          $psi = Start-Process -FilePath $app -PassThru
+          $deadline = (Get-Date).AddSeconds(45)
+          $alive = $false
+          while ((Get-Date) -lt $deadline) {
+            $psi.Refresh()
+            if ($psi.HasExited) { throw "App exited early with code $($psi.ExitCode)" }
+            if ($psi.Responding) { $alive = $true; break }
+            Start-Sleep -Milliseconds 500
+          }
+          if (-not $alive) { throw 'App did not respond within 45 seconds' }
+          Start-Sleep -Seconds 5
+          $psi.Refresh()
+          if ($psi.HasExited) { throw 'App exited after 5 seconds' }
+          "pid=$($psi.Id)" >> $env:GITHUB_OUTPUT
+          Write-Host "App running with PID $($psi.Id)"
+          Write-Host "Window title: '$($psi.MainWindowTitle)'"
+
+      - name: Uninstall
+        if: always() && steps.install.outcome == 'success'
+        shell: pwsh
+        env:
+          APP_PID: ${{ steps.launch.outputs.pid }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:APP_PID -match '^\d+$') {
+            Get-Process -Id [int]$env:APP_PID -ErrorAction SilentlyContinue | Stop-Process -Force
+          }
+          $uninstaller = Join-Path $env:SHAHRASP_INSTALL_DIR 'uninstall.exe'
+          if (-not (Test-Path $uninstaller)) { throw "Missing uninstaller: $uninstaller" }
+          $proc = Start-Process -FilePath $uninstaller -ArgumentList '/S' -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Uninstaller exited with code $($proc.ExitCode)" }
+          if (Test-Path $env:SHAHRASP_INSTALL_DIR) { throw "Install directory still exists after uninstall: $env:SHAHRASP_INSTALL_DIR" }
+          Write-Host 'Uninstall verified'
