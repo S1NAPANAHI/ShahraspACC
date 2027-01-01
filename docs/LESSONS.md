@@ -110,6 +110,7 @@ name one, the rule is too vague; tighten it until you can.
 | L-033 | تنهایی vs خاص in Persian copy — use خاص for private/local-only                                                                    | medium   | area:copy         |
 | L-034 | Soft danger tint for restore button — no full red borders on borderless cards                                                      | medium   | area:ux           |
 | L-035 | Never cast unknown Tauri/IPC errors to `Error` — centralize a tested extractor                                                          | medium   | global            |
+| L-037 | Struct-parameter commands need an input/params envelope — audit every invoke wrapper after a schema change | high | global |
 | L-036 | Tauri command args are camelCase — use camelCase keys and enforce the contract in the fake backend                                                 | high     | global            |
 
 ---
@@ -1188,3 +1189,29 @@ Use camelCase keys in `invoke` for snake_case Rust command parameters. Make the 
 
 - Corrected in: `src/onboarding/hooks/useCreateProfile.ts`, `src/onboarding/CreateProfileScreen.test.tsx`, `src/onboarding/utils/errors.ts`
 - Related: D-124, L-035
+
+## L-037: Struct-parameter commands need an `input`/`params` envelope — audit every invoke wrapper
+
+- **Date:** 2027-01-01
+- **Session:** S-176
+- **Status:** active
+- **Severity:** high
+- **Scope:** global
+- **Tags:** tauri, typescript, ipc, serialization, tests
+
+**Trigger**
+Enabling modules from a profile failed with `invalid args `input` for command `set_profile_modules`: command set_profile_modules missing required key input`. The frontend sent flat `{ profile_id, modules }`, but the Rust command takes `input: SetProfileModulesInput`; Tauri exposes a top-level struct argument under `input`, while the struct's fields stay snake_case (`profile_id`, `modules`). The mock accepted both shapes, so tests missed it.
+
+**What went wrong**
+The code assumed the invoke key equals the Rust parameter name for every command and that a struct payload could be flattened. The same latent bug affected `onboarding_change_password` (`params`), the six fiscal-period commands, five notifications, three document-numbering calls, `normalize_persian`, and `rial_to_toman`/`toman_to_rial`. The module-toggle UI also had a Save button that was not wired to the IPC change and did not refresh/rollback.
+
+**Rule**
+When a Rust command takes a struct/object parameter, send it under the Tauri-generated key (`input` for `input: T`, `params` for `params: T`) and preserve serde field names (snake_case unless `rename_all`). Prefer a shared `invokeStruct` helper for struct params; add a contract test whose fake backend enforces the exact envelope and rejects flat payloads. Audit every invoke wrapper after a struct-param command change; do not rely on a permissive mock. If a UI change adds or changes a save path, include the IPC call, refresh, and rollback behavior; remove dead save controls.
+
+**How to verify compliance**
+`pnpm vitest run src/lib/ipc/structArgs.test.ts src/lib/ipc/document_numbering.test.ts src/components/settings/ModuleTogglesSection.test.tsx` passes 12/12; full `pnpm vitest run` is 158/172 with the same 14 pre-existing failures; `pnpm exec tsc --noEmit` is clean; `pnpm build` passes; `check:layers`, `check:modules`, and `check:session` pass. `grep -R "set_profile_modules" src/lib/ipc` shows the `invokeStruct` call with `{ input: { profile_id, modules } }`; the fake backend rejects a flat payload.
+
+**References**
+
+- Corrected in: `src/lib/ipc/invokeStruct.ts`, `src/lib/ipc/profile.ts`, `src/lib/ipc/onboarding-auth.ts`, `src/lib/ipc/fiscalPeriod.ts`, `src/lib/ipc/notifications.ts`, `src/lib/ipc/document_numbering.ts`, `src/lib/ipc/persian.ts`, `src/lib/ipc/rialToman.ts`, `src/lib/mock/handlers.ts`, `src/components/settings/ModuleTogglesSection.tsx`
+- Related: D-126, L-036

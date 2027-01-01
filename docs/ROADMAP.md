@@ -218,6 +218,7 @@ _Per spec §2.2._
 | 2027-01-01 | S-173   | Change log; release status                     | Release `v0.1.1` as replacement/latest Windows build: version bump, CI NSIS+MSI build, GitHub Release, smoke test; `v0.1.0` kept as history; unsigned/no auto-updater; `verify:full` pre-existing debt remains |
 | 2027-01-01 | S-174   | Phase 2 onboarding row (Notes), change log      | Fix `onboarding_complete_setup` `missing required key businessName`: send Tauri camelCase args, keep Business Name required/trimmed/validated, add `isTauriContractError`/`getOnboardingErrorMessage`, enforce camelCase in fake backend/hook tests; onboarding 41/41, build green; full suite 14 pre-existing failures |
 | 2027-01-01 | S-175   | Change log; release status                     | Release `v0.1.2` with the S-174 fix: version bump, CI NSIS+MSI build, GitHub Release, smoke test; `v0.1.1` kept as history; unsigned/no auto-updater; `verify:full` pre-existing debt remains |
+| 2027-01-01 | S-176   | Change log; onboarding row (Notes)              | Fix `set_profile_modules` missing `input` envelope: add `invokeStruct`, convert all audited struct-param wrappers (`onboarding_change_password`, fiscal periods, notifications, document numbering, Persian normalization, Rial/Toman), harden the mock, add contract tests, and rework module toggling with auto-save/coalesce/refresh/rollback and clean Persian errors. Targeted 12/12; full 158/172 with the same 14 pre-existing failures; `tsc`/build/project checks pass; implementation commit `cdd1f41`; no version bump. |
 
 ## Assignment rule
 

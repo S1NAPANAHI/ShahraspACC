@@ -78,6 +78,7 @@ is `locked` and this line is `N/A`.>
 
 > Keep this list in sync with the entries below. Newest first.
 
+| D-126 | Use a shared struct-envelope IPC helper and audit every struct-param command | accepted | tauri | api | frontend | ipc | testing |
 | D-122 | Full-screen control + hidden scrollbars with a single scroll container | accepted | ui | onboarding | shell |
 | D-125 | Release v0.1.2 with the S-174 profile-creation fix; keep v0.1.1 history | accepted | build | github | windows |
 | D-124 | Keep `business_name` required; align `onboarding_complete_setup` to Tauri camelCase args | accepted | tauri | frontend | onboarding | errors |
@@ -5262,3 +5263,41 @@ The user requires overwriting `v0.1.1`, code signing/auto-updating becomes in sc
 - CI/smoke: `build-windows.yml` run `53180258240` (success); `smoke-test-windows.yml` run `53181484379` (success in 15s)
 - Assets: `SHAHRASP_0.1.2_x64-setup.exe` 7,242,910 bytes, SHA-256 `ee337e0751b202686f4d7e31d223470f74bf1c0e26d558fd2d30153e77b73b86`; `SHAHRASP_0.1.2_x64_en-US.msi` 8,925,184 bytes, SHA-256 `d3e00748c50a75fcf5d773ec07fdbec165c1c06d831b7a4a42c8b1e036845daa`
 - External: https://github.com/S1NAPANAHI/ShahraspACC/releases/tag/v0.1.2
+
+## D-126: Use a shared struct-envelope IPC helper and audit every struct-param command
+
+- **Date:** 2027-01-01
+- **Session:** S-176
+- **Status:** accepted
+- **Supersedes:** —
+- **Deciders:** user
+- **Tags:** tauri | api | frontend | ipc | testing | errors
+
+**Context**
+S-176 fixed the profile-module runtime error: `set_profile_modules` expected its `SetProfileModulesInput` struct under `input`, but the frontend sent `{ profile_id, modules }`. An audit found the same flattening in `onboarding_change_password` (`params`), six fiscal-period commands, five notification commands, three document-numbering calls, `normalize_persian`, and `rial_to_toman`/`toman_to_rial`. The mock accepted both key styles, which hid the defect.
+
+**Options considered**
+
+1. **Fix only `set_profile_modules`** — rejected: the same runtime failure remains for every other struct-param command; the audit is the real defect.
+2. **Add a shared `invokeStruct` helper and convert all struct-param wrappers, with strict mock/tests** — chosen: one enforced convention, minimal frontend-only change, no backend/migration/dependency changes, and testable at each boundary.
+3. **Change Rust commands to take flattened args or rename structs** — rejected: larger backend/API change, unnecessary for a stable Tauri envelope, and would expand the release surface.
+
+**Decision**
+Add `src/lib/ipc/invokeStruct.ts` and use it for every struct-param command: `setProfileModules`, `changePassword`, all fiscal-period functions, all notifications, document-numbering upsert/get/preview, `normalizePersian`, and Rial/Toman conversion. Update the mock to reject flat `set_profile_modules` payloads, add `structArgs.test.ts` contract coverage, and rewrite `ModuleTogglesSection` to auto-save/coalesce rapid toggles, refresh via `getProfile`, update the profile store, and roll back on failure with a clean Persian message. No backend, migration, dependency, signing, or auto-updater changes.
+
+**Consequences**
+
+- Positive: all audited struct-param commands use the Tauri envelope; the fake backend catches regressions; the module-toggle flow is integrated with persistence and has a clean failure path; `tsc`, build, targeted tests, and project checks pass.
+- Negative: future struct-param commands must use the helper and a contract test; `src/lib/mock/handlers.ts` was already a pre-existing god module and grew to 323 lines (no new violation, but still debt).
+- Follow-up: manual GUI retest of module toggling in the built app; review any future Rust struct command for an invoke wrapper before merging.
+
+**Do not revisit unless**
+The backend intentionally changes the struct parameter name/shape, Tauri changes the argument envelope, or a command intentionally takes a flat struct that must be tested separately.
+
+**References**
+
+- Files touched: `src/lib/ipc/invokeStruct.ts`, `src/lib/ipc/profile.ts`, `src/lib/ipc/onboarding-auth.ts`, `src/lib/ipc/fiscalPeriod.ts`, `src/lib/ipc/notifications.ts`, `src/lib/ipc/document_numbering.ts`, `src/lib/ipc/persian.ts`, `src/lib/ipc/rialToman.ts`, `src/lib/mock/handlers.ts`, `src/components/settings/ModuleTogglesSection.tsx`, `src/lib/ipc/structArgs.test.ts`, `src/components/settings/ModuleTogglesSection.test.tsx`, `src/lib/ipc/document_numbering.test.ts`
+- Related decisions: D-124
+- Related lessons: L-037
+- Implementation commit: `cdd1f41`
+- External: none; Tauri error text and Rust signatures are local evidence.

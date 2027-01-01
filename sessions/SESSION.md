@@ -56,3 +56,47 @@ Released. S-174 is committed and pushed (`0fc235e`). S-175 bumped the app to `0.
 ## Final status
 
 Released. `v0.1.2` is published as latest and smoke-tested. S-175 version/commit/tag/CI/smoke/records are complete; the final records commit and push complete the release record. Manual GUI onboarding/full-screen/scrollbar visual verification is still recommended beyond the install/launch/uninstall smoke test; the installer is unsigned and `verify:full` remains red from pre-existing debt.
+
+## S-176 (current): fix set_profile_modules input envelope and audit struct-param IPC
+
+## Status
+
+Implementation committed as `cdd1f41` (`S-176: fix set_profile_modules input envelope and audit struct-param IPC`). Records commit is the S-176 records update. No version bump; `v0.1.2` remains latest.
+
+## Objective
+
+- Fix the runtime error when enabling/disabling profile modules: `set_profile_modules` must receive its struct under `input`.
+- Audit and fix the same struct-parameter wrapping bug across related commands.
+- Harden `ModuleTogglesSection` with auto-save/coalesce/refresh/rollback and clean Persian errors.
+- Add contract tests; verify targeted/full tests, `tsc`, build, and project checks; commit/push and update records.
+
+## Acceptance criteria
+
+| # | Criterion | Result | Evidence |
+|---|-----------|--------|----------|
+| 1 | `set_profile_modules` sends `{ input: { profile_id, modules } }`; fake backend accepts and rejects flat payload | ✅ | `structArgs.test.ts` 6/6; `ModuleTogglesSection.test.tsx` 3/3; mock strict |
+| 2 | Module toggle persists, refreshes, rolls back; rapid toggles coalesce; clean Persian error; raw logged | ✅ | 3/3 |
+| 3 | Other struct-param commands audited/fixed: `onboarding_change_password` (`params`), 6 fiscal, 5 notifications, 3 document numbering, Persian, Rial/Toman | ✅ | 12/12 targeted |
+| 4 | Full suite no new failures vs 14 pre-existing | ✅ | 158 passed / 14 failed (172); same 5 files/14 |
+| 5 | `tsc --noEmit`, build, layer/module/session checks pass | ✅ | tsc clean; build passes; checks pass |
+| 6 | Commit/push and records updated | ✅ | `cdd1f41`; records commit/push follows |
+
+## Constraints / do-not-touch
+
+- No backend/migration/dependency/version bump/signing/auto-updater.
+- Do not rewrite `v0.1.1`/`v0.1.2` tags/releases without approval.
+- `verify:full` remains red from pre-existing god-module/ESLint/cargo debt; it is not the gate. `check:god-modules` still reports 24 pre-existing violations, including `src/lib/mock/handlers.ts` at 323 lines (pre-existing over-limit; no new file).
+- No local Windows/Tauri GUI; installed-app retest remains manual.
+- Keep the 14 pre-existing full-suite failures in scope as debt, not regressions.
+
+## Notes
+
+- Root cause: Tauri exposes a top-level struct argument under `input` (or `params` when the Rust param is named `params`); struct fields stay snake_case unless `rename_all`.
+- `invokeStruct` is a thin wrapper around the existing `invoke` chokepoint; the mock enforces `input.profile_id`/`input.modules`.
+- `ModuleTogglesSection` removes the dead Save button, saves each toggle, queues rapid changes, refreshes via `getProfile`, updates `useProfileStore`, rolls back to `savedRef` on failure, logs raw errors, and shows `خطا در فعال‌سازی ماژول‌ها. لطفاً دوباره تلاش کنید.`.
+- Full suite: 158 passed / 14 failed / 172; failures unchanged in `ProductForm.test.tsx` (2), `metrics.test.ts` (2), `productStore.test.ts` (1), `post-entry.test.tsx` (4), `trial-balance.test.tsx` (5).
+- `check:god-modules` 24 violations; `check:layers/modules/session` pass; `tsc` clean; build passes.
+
+## Final status
+
+Implemented, tested, and committed as `cdd1f41`. Records commit is the S-176 records update. No new release. Manual GUI retest of module toggling remains pending; pre-existing `verify:full` debt is unchanged.
