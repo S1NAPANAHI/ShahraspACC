@@ -1,6 +1,7 @@
 import { type ReactNode, useState, useRef, useEffect, useCallback } from 'react';
 import { LogOutIcon, MenuIcon, BellIcon, UserIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FullscreenToggle } from '@/components/ui/FullscreenToggle';
 import { cn } from '@/lib/utils';
 import { CommandPalette } from '@/components/ui/CommandPalette';
 import { NotificationCenter } from '@/components/ui/NotificationCenter';
@@ -151,8 +152,11 @@ export function TopBar({
           SHAHRASP
         </Link>
 
-        {/* Right: user avatar */}
-        <div className="flex items-center gap-3 shrink-0">{profileLink}</div>
+        {/* Right: full-screen control + user avatar */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <FullscreenToggle />
+          {profileLink}
+        </div>
 
         {/* Mobile sidebar toggle — hidden md+ */}
         {onSidebarToggle && (

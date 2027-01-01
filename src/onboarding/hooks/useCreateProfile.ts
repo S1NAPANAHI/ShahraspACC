@@ -1,5 +1,8 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listProfiles, type OnboardingProfile } from '@/lib/ipc/onboarding';
+import { isDuplicateUsernameError } from '../utils/errors';
+
+export { getErrorMessage, isDuplicateUsernameError } from '../utils/errors';
 
 export interface CreateProfileData {
   businessName: string;
@@ -14,16 +17,6 @@ export interface CreateProfileData {
 
 export function createOnboardingUsername(): string {
   return `user_${crypto.randomUUID().replace(/-/g, '').slice(0, 8)}`;
-}
-
-export function isDuplicateUsernameError(error: unknown): boolean {
-  const message =
-    typeof error === 'string'
-      ? error
-      : typeof error === 'object' && error !== null && 'message' in error
-        ? String((error as { message?: unknown }).message ?? '')
-        : '';
-  return message.toLowerCase().includes('username already exists');
 }
 
 export function findProfileByUsername(

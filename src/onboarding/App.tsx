@@ -7,6 +7,7 @@ import ProfileLoginScreen from './components/ProfileLoginScreen';
 import ForgotPasswordModal from './components/ForgotPasswordModal';
 import ResetPasswordModal from './components/ResetPasswordModal';
 import { devLogin } from '@/lib/ipc/onboarding-auth';
+import { getErrorMessage } from './utils/errors';
 import type { OnboardingProfile } from '@/lib/ipc/onboarding';
 
 export default function App() {
@@ -43,7 +44,7 @@ export default function App() {
           setProfile(result.profile);
         } catch (error) {
           console.error('Profile select failed:', error);
-          alert('خطا در انتخاب پروفایل: ' + (error as Error).message);
+          alert('خطا در انتخاب پروفایل: ' + getErrorMessage(error));
         }
       };
       select();

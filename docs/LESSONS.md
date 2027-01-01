@@ -109,6 +109,7 @@ name one, the rule is too vague; tighten it until you can.
 | L-032 | Native checkbox in themed RTL UI — use custom toggle switches                                                                      | medium   | area:ui           |
 | L-033 | تنهایی vs خاص in Persian copy — use خاص for private/local-only                                                                    | medium   | area:copy         |
 | L-034 | Soft danger tint for restore button — no full red borders on borderless cards                                                      | medium   | area:ux           |
+| L-035 | Never cast unknown Tauri/IPC errors to `Error` — centralize a tested extractor                                                          | medium   | global            |
 
 ---
 
@@ -1134,3 +1135,29 @@ BackupRestoreSection Restore button should use the soft danger tint style above,
 
 **How to verify compliance**
 Run `npm run build` and confirm no new TypeScript errors. Visual inspection of the Restore card shows `border border-danger/20` (soft tint) not a full red border.
+
+### L-035: Never cast unknown Tauri/IPC errors to `Error` — centralize a tested extractor
+
+- **Date:** 2027-01-01
+- **Session:** S-172
+- **Status:** active
+- **Severity:** medium
+- **Scope:** global
+- **Tags:** tauri, errors, onboarding, tests
+
+**Trigger**
+Profile creation displayed the literal text `"undefined"` after a Tauri rejection. The code cast every rejection to `Error` and read `.message`, but the runtime value can be an `AppError` object, a plain string, an `Error`, or a JSON-serialized string. Several onboarding call sites each made their own assumption.
+
+**What went wrong**
+The cast silently produced `undefined` for non-`Error` rejections, so users saw no real cause. The fix centralizes extraction in `getErrorMessage` and duplicate detection in `isDuplicateUsernameError`, and uses them at `CreateProfileScreen`, `App`, and the password modals.
+
+**Rule**
+Never cast an unknown Tauri/IPC error to `Error`. Use one tested shared extractor that handles `null`/`undefined`, `Error`, `{ code, message }`/object keys `message`, `error`, `detail`, `reason`, plain strings, and JSON-string payloads. Add a test per shape plus a false-positive duplicate test (`no such column: users.username`). Apply it at every onboarding IPC boundary and log the full original rejection before showing the localized message.
+
+**How to verify compliance**
+`pnpm vitest run src/onboarding/utils/errors.test.ts` passes 9/9, including JSON-string/plain-string/unknown-object cases and the false-positive column test. `pnpm vitest run src/onboarding` passes 37/37. `grep -R "(error as Error).message" src/onboarding` returns no active call-site matches; only the shared helper/comment patterns remain. `pnpm build` passes.
+
+**References**
+
+- Corrected in: `src/onboarding/utils/errors.ts`, `src/onboarding/utils/errors.test.ts`, `src/onboarding/screens/CreateProfileScreen.tsx`, `src/onboarding/hooks/useCreateProfile.ts`
+- Related: D-121, L-013, L-007

@@ -149,7 +149,7 @@ export default function ProfileLoginScreen({
   return (
     <div
       dir="rtl"
-      className="relative min-h-screen w-full overflow-hidden bg-[#07090E] flex flex-col items-center justify-center p-6 select-none"
+      className="relative profile-login-screen h-[100dvh] w-full overflow-y-auto bg-[#07090E] flex flex-col items-start sm:items-center justify-start sm:justify-center p-6 select-none"
       style={{ fontFamily: '"Vazirmatn Variable", Vazirmatn, system-ui, sans-serif' }}
     >
       <div className="pointer-events-none absolute inset-0 overflow-hidden">

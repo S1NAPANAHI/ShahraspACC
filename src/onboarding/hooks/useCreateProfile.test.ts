@@ -76,6 +76,17 @@ describe('useCreateProfile recovery', () => {
     expect(listProfilesMock).toHaveBeenCalledWith(false);
   });
 
+  it('recovers from a SQLite unique-constraint string for a duplicate username', async () => {
+    const existing = makeProfile('existing', baseData.username);
+    invokeMock.mockRejectedValue('UNIQUE constraint failed: users.username');
+    listProfilesMock.mockResolvedValue([makeProfile('other', 'someone_else'), existing]);
+
+    const result = await createProfile(baseData);
+
+    expect(result).toBe(existing);
+    expect(listProfilesMock).toHaveBeenCalledWith(false);
+  });
+
   it('rethrows the original error when a duplicate has no matching profile', async () => {
     const original = new Error('Username already exists');
     invokeMock.mockRejectedValue(original);

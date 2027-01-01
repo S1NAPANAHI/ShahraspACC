@@ -1,7 +1,7 @@
-@import "@fontsource-variable/vazirmatn";
-@import "tailwindcss";
-@import "./styles/tokens.css";
-@import "./styles/theme.css";
+@import '@fontsource-variable/vazirmatn';
+@import 'tailwindcss';
+@import './styles/tokens.css';
+@import './styles/theme.css';
 
 @custom-variant dark (&:where(:root:has([data-workspace]) *, [data-workspace] *));
 
@@ -9,12 +9,69 @@
   button:not(:disabled) {
     cursor: pointer;
   }
+
+  /* Single scroll container per surface: the shell main or an onboarding
+     root. Hides the visual bars (including the duplicated left/right RTL
+     bars) while keeping wheel/keyboard scrolling functional. */
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  #root::-webkit-scrollbar {
+    display: none;
+  }
+
+  #root {
+    height: 100%;
+  }
+
+  [data-workspace] {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  [data-workspace] > div {
+    height: calc(100dvh - var(--topbar-height));
+    min-height: 0;
+  }
+
+  [data-workspace] main {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .landing-screen,
+  .create-profile-screen,
+  .profile-login-screen {
+    height: 100dvh;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .landing-screen::-webkit-scrollbar,
+  .create-profile-screen::-webkit-scrollbar,
+  .profile-login-screen::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @keyframes gradient-move {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 /* Settings page shell + cards (داده و系統 tab) */
@@ -26,11 +83,13 @@
   gap: 16px;
 }
 .settings-card {
-  background: #2D2D2D;
+  background: #2d2d2d;
   border: none;
   border-radius: 16px;
   padding: 22px 24px;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.18);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 8px 24px rgba(0, 0, 0, 0.18);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -42,13 +101,13 @@
   margin-bottom: 6px;
 }
 .settings-card .card-title {
-  color: #F4F5F7;
+  color: #f4f5f7;
   font-size: 16px;
   font-weight: 700;
   margin: 0;
 }
 .settings-card .card-subtitle {
-  color: #8E96A8;
+  color: #8e96a8;
   font-size: 13px;
   margin: 0;
 }

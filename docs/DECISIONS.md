@@ -78,6 +78,8 @@ is `locked` and this line is `N/A`.>
 
 > Keep this list in sync with the entries below. Newest first.
 
+| D-122 | Full-screen control + hidden scrollbars with a single scroll container | accepted | ui | onboarding | shell |
+| D-121 | Shared IPC error extraction + broad duplicate recovery | accepted | ui | api | onboarding |
 | D-120 | Info-only manual restore in onboarding landing; full Tauri dialog plugin + restart-aware restore deferred | accepted | ui, onboarding, ux |
 | D-118 | Publish the app repository and Windows releases publicly | accepted | build, github, distribution |
 | D-117 | Brand the NSIS Windows installer with standard Tauri pages (A1) | accepted | build, windows, installers |
@@ -5057,3 +5059,79 @@ A release user explicitly needs one-click restore, or the deferred Tauri dialog 
 - Files touched: `src/onboarding/screens/LandingScreen.tsx`, `src/onboarding/LandingScreen.test.tsx`, `src/styles/tokens.css`, `docs/DECISIONS.md`, `sessions/SESSION.md`
 - Related decisions: D-117, D-118
 - External: https://v2.tauri.app/plugin/dialog/ (Tauri dialog plugin: file selector, capabilities, permissions)
+
+
+
+## D-121: Shared IPC error extraction and broad duplicate recovery
+
+- **Date:** 2027-01-01
+- **Session:** S-172
+- **Status:** accepted
+- **Supersedes:** —
+- **Deciders:** user
+- **Tags:** ui | api | onboarding | ux
+
+**Context**
+S-171 reproduced profile creation failing with the literal text `"undefined"`. The offending code cast every Tauri rejection to `Error` and read `.message`, but the runtime rejection can be an `AppError` object (`{ code, message }`), a plain string, an `Error`, or a JSON-serialized string. Several call sites also matched only a friendly duplicate message and missed the raw SQLite `UNIQUE constraint failed: users.username` text or a lost IPC response after the profile had committed.
+
+**Options considered**
+
+1. **Per-call-site casts and ad-hoc extraction** — patch each screen. Rejected: repeats the same assumption at every boundary and leaves plain strings/JSON unhandled.
+2. **Shared tested extractor plus precise duplicate recovery** — one `getErrorMessage`/`isDuplicateUsernameError` utility, used by `CreateProfileScreen`, `App`, and the password modals; recovery accepts friendly messages, the exact SQLite constraint text, and false-positive-safe patterns. Chosen: one boundary contract, no backend change, and tests for every error shape.
+3. **Change the backend to always reject with a plain `Error`** — rejected: Tauri rejects with its own `AppError` serialization; this is a backend/behavior change and does not solve plain-string or JSON payloads at the client.
+
+**Decision**
+Add `src/onboarding/utils/errors.ts` with `getErrorMessage` and `isDuplicateUsernameError`. `getErrorMessage` handles `null`/`undefined`, `Error`, `{ code, message }`/object keys `message`, `error`, `detail`, `reason`, plain strings, and JSON-string payloads, never returning a bare `"undefined"`. `isDuplicateUsernameError` uses `username already exists`, `duplicate username`, and the exact `UNIQUE constraint failed: users.username` text. Use the helpers at the onboarding profile/password boundaries and log the full original rejection from `CreateProfileScreen` before showing the localized message. Recover duplicate usernames from friendly or raw SQLite text; do not create a new username as a silent workaround.
+
+**Consequences**
+
+- Positive: users see a real message instead of `"undefined"`; duplicate/lost-response retries recover; one shared contract for future onboarding errors; no backend/migration/dependency changes.
+- Negative: the exact original rejection is still not captured; recovery is pattern-based, so a new rejection shape must extend the helper and its tests.
+- Follow-up: if a new failure appears, capture the full Tauri rejection and update `errors.test.ts`; do not reintroduce `(error as Error).message` at active boundaries.
+
+**Do not revisit unless**
+A future change deliberately standardizes Tauri rejections as plain `Error` objects, or a false positive appears in `isDuplicateUsernameError` and the precise patterns need tightening.
+
+**References**
+
+- Files touched: `src/onboarding/utils/errors.ts`, `src/onboarding/utils/errors.test.ts`, `src/onboarding/hooks/useCreateProfile.ts`, `src/onboarding/hooks/useCreateProfile.test.ts`, `src/onboarding/screens/CreateProfileScreen.tsx`, `src/onboarding/screens/CreateProfileScreen.test.tsx`, `src/onboarding/App.tsx`, `src/onboarding/components/ForgotPasswordModal.tsx`, `src/onboarding/components/ResetPasswordModal.tsx`, `docs/DECISIONS.md`, `sessions/SESSION.md`
+- Related decisions: D-036, D-120
+- External: none; Tauri error serialization observed in `src-tauri/src/error.rs` and the S-171 reproduction.
+
+
+
+## D-122: Full-screen control plus hidden visual scrollbars with a single scroll container
+
+- **Date:** 2027-01-01
+- **Session:** S-172
+- **Status:** accepted
+- **Supersedes:** —
+- **Deciders:** user
+- **Tags:** ui | css | onboarding | shell | ux
+
+**Context**
+The user asked for a full-screen control and for the two vertical scroll bars on the onboarding/workspace surfaces to disappear. The shell and onboarding roots could overflow at viewport height; a second visible bar appeared even when content was not visibly scrollable. Native scrollbar styling was considered but would still show bars and inconsistent scroll behavior.
+
+**Options considered**
+
+1. **Custom styled scrollbars or narrow native bars** — visual-only, keeps bars, adds component/CSS work. Rejected: still violates the "no vertical scroll bars" request and can look inconsistent across WebView2/Windows.
+2. **Hide scrollbars globally and use one internal scroll container** — `scrollbar-width:none`, hidden WebKit pseudo-elements, workspace root `100dvh` with `overflow:hidden`, workspace inner `main`/onboarding roots `overflow-y:auto` with `min-height:0`, and `h-[100dvh]` screen roots. Chosen: removes the bars while preserving wheel/keyboard scrolling through the internal container; smallest CSS surface with clear invariants.
+3. **No change or app-specific per-page fixes** — rejected: the duplicate bars persist and the full-screen request remains unmet.
+
+**Decision**
+Add a `FullscreenToggle` component that dynamically imports `@tauri-apps/api/window`, calls `isFullscreen`/`setFullscreen`, hides outside Tauri, and exposes localized labels/ARIA. Wire it into `TopBar` and `LandingScreen`. Apply global scrollbar hiding plus workspace/onboarding scroll invariants: `html, body { height:100%; overflow:hidden; scrollbar-width:none }`, hidden WebKit scrollbars, `[data-workspace] { height:100dvh; overflow:hidden }`, `[data-workspace]>div { height:calc(100dvh - var(--topbar-height)); min-height:0 }`, `[data-workspace] main { min-height:0; overflow-y:auto }`, and `h-[100dvh] overflow-y-auto` roots on `LandingScreen`, `CreateProfileScreen`, and `ProfileLoginScreen`. Keep the existing `--topbar-height:64px` token.
+
+**Consequences**
+
+- Positive: no visible vertical scroll bars on the affected surfaces; one internal scroller per surface; wheel/keyboard scrolling retained; full-screen available in Tauri with an accessible toggle; dynamic import keeps the Tauri window API out of the initial bundle.
+- Negative: hiding bars globally relies on the internal-scroller invariant; a future surface that relies on body scroll must add its own scroller. Full-screen behavior is unverified in the Windows WebView2/installed app. Scrollbar hiding is visual-only and must not be confused with disabling scrolling.
+- Follow-up: retest full-screen and scrollbars in the installed Windows build; add a future body-scroll surface with an explicit `overflow-y:auto` container.
+
+**Do not revisit unless**
+A surface needs body-level scrolling, users require visible scrollbars for accessibility, or Tauri full-screen behavior needs a different window API/path.
+
+**References**
+
+- Files touched: `src/components/ui/FullscreenToggle.tsx`, `src/components/ui/FullscreenToggle.test.tsx`, `src/components/shell/TopBar.tsx`, `src/onboarding/screens/LandingScreen.tsx`, `src/onboarding/screens/CreateProfileScreen.tsx`, `src/onboarding/components/ProfileLoginScreen.tsx`, `src/index.css`, `src/styles/tokens.css`, `docs/DECISIONS.md`, `sessions/SESSION.md`
+- Related decisions: D-036, D-120
+- External: MDN `scrollbar-width` and `overflow` documentation recorded in `sessions/RECON.md` §7 for R3.

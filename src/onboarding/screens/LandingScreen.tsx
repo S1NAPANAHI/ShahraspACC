@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ChevronLeft, HardDrive, Plus, Upload, UserPlus } from 'lucide-react';
 
+import { FullscreenToggle } from '@/components/ui/FullscreenToggle';
+
 import ProfileAvatar from '../components/ProfileAvatar';
 import { listProfiles } from '@/lib/ipc/onboarding';
 
@@ -108,11 +110,7 @@ export default function LandingScreen({ onCreateProfile, onProfileSelect }: Land
   }
 
   return (
-    <div
-      dir="rtl"
-      lang="fa"
-      className="landing-screen relative min-h-[100dvh] w-full overflow-y-auto"
-    >
+    <div dir="rtl" lang="fa" className="landing-screen relative h-[100dvh] w-full overflow-y-auto">
       <div aria-hidden="true" className="landing-ambient fixed inset-0 z-0" />
       <main className="relative z-10 flex min-h-[100dvh] items-center justify-center px-4 py-6 sm:px-6">
         <section aria-labelledby="landing-heading" className="landing-card relative z-10 w-full">
@@ -141,6 +139,9 @@ export default function LandingScreen({ onCreateProfile, onProfileSelect }: Land
                   v1.0.0
                 </span>
               </div>
+            </div>
+            <div className="ms-auto shrink-0">
+              <FullscreenToggle />
             </div>
           </header>
 

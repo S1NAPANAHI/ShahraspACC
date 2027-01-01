@@ -30,6 +30,8 @@ class FakeBackend {
   profiles: OnboardingProfile[] = [];
   setupCalls: SetupArgs[] = [];
   lostResponseNext = false;
+  failNext: string | null = null;
+  duplicateStringNext = false;
 
   invoke = async (command: string, args?: Record<string, unknown>) => {
     if (command === 'onboarding_list_profiles') {
@@ -39,12 +41,19 @@ class FakeBackend {
     const setup = args as unknown as SetupArgs;
     this.setupCalls.push(setup);
     if (this.users.includes(setup.username)) {
-      throw { code: 'invalid_input', message: 'Username already exists' };
+      throw this.duplicateStringNext
+        ? 'UNIQUE constraint failed: users.username'
+        : { code: 'invalid_input', message: 'Username already exists' };
     }
     const profile = this.commit(setup);
+    if (this.failNext) {
+      const failure = this.failNext;
+      this.failNext = null;
+      throw failure;
+    }
     if (this.lostResponseNext) {
       this.lostResponseNext = false;
-      throw { code: 'internal', message: 'IPC response lost' };
+      throw 'IPC response lost';
     }
     return profile;
   };
@@ -153,6 +162,7 @@ describe('CreateProfileScreen onboarding integration', () => {
     expect(onSuccess).not.toHaveBeenCalled();
     expect(backend.users).toHaveLength(1);
     const firstUsername = backend.setupCalls[0].username;
+    backend.duplicateStringNext = true;
 
     submit();
     await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1));
@@ -161,6 +171,20 @@ describe('CreateProfileScreen onboarding integration', () => {
     expect(listProfilesMock).toHaveBeenCalledWith(false);
     expect(onSuccess).toHaveBeenCalledWith(backend.profiles[0]);
     expectSingleProfileState(backend);
+  });
+
+  it('shows a plain-string backend error instead of "undefined"', async () => {
+    backend.failNext = 'database error: disk I/O error';
+    const onSuccess = vi.fn();
+    render(<CreateProfileScreen isOpen onClose={vi.fn()} onSuccess={onSuccess} />);
+
+    fillCleanForm();
+    submit();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('database error: disk I/O error');
+    expect(alert).not.toHaveTextContent('undefined');
+    expect(onSuccess).not.toHaveBeenCalled();
   });
 
   it('makes no network requests while creating a profile', async () => {

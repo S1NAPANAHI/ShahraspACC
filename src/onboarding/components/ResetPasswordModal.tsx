@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { resetPassword } from '@/lib/ipc/onboarding-auth';
+import { getErrorMessage } from '../utils/errors';
 
 interface ResetPasswordModalProps {
   isOpen: boolean;
@@ -32,7 +33,7 @@ export default function ResetPasswordModal({
       alert('رمز عبور با موفقیت تغییر کرد');
       onSuccess();
     } catch (err) {
-      setError('خطا در تغییر رمز عبور: ' + (err as Error).message);
+      setError('خطا در تغییر رمز عبور: ' + getErrorMessage(err));
     }
   };
 

@@ -10,6 +10,7 @@ import { CurrencySegment } from '../components/create-profile/CurrencySegment';
 import { PasswordField } from '../components/create-profile/PasswordField';
 import { SecurityField } from '../components/create-profile/SecurityField';
 import { FooterBar } from '../components/create-profile/FooterBar';
+import { getErrorMessage } from '../utils/errors';
 import { inputClass, cardStyle } from '../components/create-profile/ui';
 
 interface CreateProfileScreenProps {
@@ -112,7 +113,8 @@ export default function CreateProfileScreen({
       const profile = await createProfile({ ...formData, username });
       onSuccess(profile);
     } catch (error) {
-      setSubmitError('خطا در ایجاد پروفایل: ' + (error as Error).message);
+      console.error('onboarding_complete_setup failed:', error);
+      setSubmitError('خطا در ایجاد پروفایل: ' + getErrorMessage(error));
     } finally {
       setIsCreating(false);
     }
@@ -121,7 +123,7 @@ export default function CreateProfileScreen({
   return (
     <div
       dir="rtl"
-      className="relative min-h-screen w-full overflow-x-hidden bg-[#07080B] text-zinc-100 select-none"
+      className="relative create-profile-screen h-[100dvh] w-full overflow-x-hidden overflow-y-auto bg-[#07080B] text-zinc-100 select-none"
       style={{
         fontFamily: '"Vazirmatn Variable", Vazirmatn, system-ui, sans-serif',
         fontVariantNumeric: 'tabular-nums',

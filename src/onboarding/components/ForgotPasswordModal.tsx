@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { SECURITY_QUESTIONS } from '../constants/createProfile';
 import { verifySecurityAnswers } from '@/lib/ipc/onboarding-auth';
+import { getErrorMessage } from '../utils/errors';
 
 interface ForgotPasswordModalProps {
   isOpen: boolean;
@@ -25,7 +26,7 @@ export default function ForgotPasswordModal({
       const result = await verifySecurityAnswers(username, answers);
       onSuccess(username, result.reset_token);
     } catch (err) {
-      setError('پاسخ‌های امنیتی اشتباه است: ' + (err as Error).message);
+      setError('پاسخ‌های امنیتی اشتباه است: ' + getErrorMessage(err));
     }
   };
 
