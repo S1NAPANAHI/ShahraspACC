@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -34,23 +36,23 @@ jobs:
       - name: Install frontend deps
         run: pnpm install --frozen-lockfile
 
-      - name: Build Tauri app (NSIS + MSI)
+      - name: Build and publish Windows installer
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tauriScript: 'pnpm tauri'
           tagName: "${{ github.event_name == 'workflow_dispatch' && format('manual-{0}', github.run_number) || github.ref_name }}"
-          releaseName: "Ledger ${{ github.event_name == 'workflow_dispatch' && format('manual-{0}', github.run_number) || github.ref_name }}"
-          releaseBody: 'Windows installer for Ledger.'
-          releaseDraft: true
+          releaseName: "${{ github.event_name == 'workflow_dispatch' && format('SHAHRASP manual-{0}', github.run_number) || format('SHAHRASP {0}', github.ref_name) }}"
+          releaseBody: "Windows installer for SHAHRASP. On first run, create a profile. The installer is unsigned; if Windows shows a SmartScreen warning, choose More info > Run anyway."
+          releaseDraft: ${{ github.event_name == 'workflow_dispatch' }}
           prerelease: false
           args: --target x86_64-pc-windows-msvc --bundles nsis,msi
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ledger-windows-installer
+          name: shahrasp-windows-installer
           path: |
             src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
             src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi

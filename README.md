@@ -7,6 +7,16 @@ is no server, cloud sync, or account service.
 
 Formerly branded as Ledger; the application is now SHAHRASP.
 
+## Download
+
+Download the latest Windows installer from the GitHub Releases page:
+
+**[Download SHAHRASP for Windows](https://github.com/S1NAPANAHI/ShahraspACC/releases/latest)**
+
+The Releases page also contains versioned installers. On first run, create a profile.
+If Windows shows a SmartScreen warning, choose **More info → Run anyway** because the
+installer is not code-signed yet.
+
 ## What it does
 
 - Double-entry accounting: chart of accounts, journal entries, invoices, cheques,
@@ -57,8 +67,9 @@ Build both installer types locally with `pnpm tauri build` (NSIS + MSI are enabl
 in `src-tauri/tauri.conf.json`).
 
 The GitHub Actions workflow `.github/workflows/build-windows.yml` builds NSIS + MSI
-on `windows-latest` and creates a draft GitHub release when a `v*` tag is pushed or
-the workflow is dispatched manually. Build artifacts are not committed to the repo.
+on `windows-latest`. Pushing a `v*` tag builds and publishes a GitHub Release with
+direct download links. Dispatching the workflow manually builds a draft release/test
+artifact instead. Build artifacts are not committed to the repo.
 
 ## Local-only data
 
