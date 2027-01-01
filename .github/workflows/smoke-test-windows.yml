@@ -88,7 +88,8 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:APP_PID -match '^\d+$') {
-            Get-Process -Id [int]$env:APP_PID -ErrorAction SilentlyContinue | Stop-Process -Force
+            $appPid = [int]$env:APP_PID
+            Get-Process -Id $appPid -ErrorAction SilentlyContinue | Stop-Process -Force
           }
           $uninstaller = Join-Path $env:SHAHRASP_INSTALL_DIR 'uninstall.exe'
           if (-not (Test-Path $uninstaller)) { throw "Missing uninstaller: $uninstaller" }
